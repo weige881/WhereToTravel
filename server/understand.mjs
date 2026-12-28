@@ -1,3 +1,4 @@
+import { agencyTopics, consultationTopic } from './agency-text.mjs'
 import { conversationCues } from './tone.mjs'
 import { SPOTS, PLACES, AREAS, ORIGINS } from './catalog.mjs'
 export { ORIGINS }
@@ -47,6 +48,9 @@ export const FLAGS = {
   noParks: '不去公园',
   park: '想去公园',
   walkOnly: '只步行',
+  noRail: '不坐地铁',
+  fewChanges: '地铁少换乘',
+  directRail: '地铁不换乘',
   outside: '只在室外'
 }
 export const MEMORIES = {
@@ -147,7 +151,7 @@ function parseDate(s, today) {
     date = year + md
   }
   if (isDate(date)) return date
-  let delta = /后天/.test(s) ? 2 : /明天|明早/.test(s) ? 1 : /今天|今日/.test(s) ? 0 : null
+  let delta = /后天/.test(s) ? 2 : /明天|明早|明晚/.test(s) ? 1 : /今天|今日|今晚|今早/.test(s) ? 0 : null
   const weekday = s.match(/(下)?(?:周|星期|礼拜)([一二三四五六日天末])/)
   if (weekday) {
     const target = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 日: 7, 天: 7, 末: 6 }[weekday[2]]
@@ -160,7 +164,7 @@ function parseTime(s) {
   const fields = {}
   const times = Array.from(
     s.matchAll(
-      /(上午|早上|早晨|下午|中午|傍晚|晚上)?(\d{1,2}|十一|十二|[一二两三四五六七八九十])(?:[:：](\d\d)|点(半|[0-5]?\d分?)?|时)/g
+      /(上午|早上|早晨|下午|中午|傍晚|晚上)?(\d{1,2}|十一|十二|[一二两三四五六七八九十])(?:[:：](\d\d)|点(半|[0-5]?\d分?)?|时(?!间|候|段|长|刻|差))/g
     )
   )
   for (const [j, m] of times.entries()) {
@@ -173,7 +177,18 @@ function parseTime(s) {
       ) ||
       /(?:最迟|最晚|不晚于|截止到|结束时间|玩到|到)$/.test(before) ||
       j > 0
-    if (hour < 12 && (/下午|晚上|中午|傍晚/.test(m[1]) || (hour < 7 && end))) hour += 12
+    const period =
+      m[1] || Array.from(s.slice(0, m.index).matchAll(/上午|早上|早晨|下午|晚上|中午|傍晚|夜里/g)).at(-1)?.[0]
+    const afternoon = /下午|晚上|中午|傍晚|夜里/
+    if (
+      hour > 0 &&
+      hour < 12 &&
+      (afternoon.test(period) ||
+        (!m[1] &&
+          end &&
+          ((!period && hour < 7) || (fields.start != null && hour * 60 < fields.start && hour + 12 < 24))))
+    )
+      hour += 12
     if (hour > 23 || Number(m[3]) > 59) continue
     const minute = hour * 60 + Number(m[3] || (m[4] === '半' ? 30 : m[4]?.replace('分', '') || 0))
     if (end) {
@@ -183,7 +198,7 @@ function parseTime(s) {
         fields.departureAt = minute
         fields.end = Math.max(420, minute - reserve)
       } else if (minute >= 0 && minute <= 1439) fields.end = minute
-    } else if (minute >= 0 && minute <= 1380) fields.start = minute
+    } else if (minute >= 0 && minute <= 1439) fields.start = minute
   }
   if (/睡到自然醒|晚点出发|不早起/.test(s) && !fields.start) fields.start = 630
   if (/下午半天|只有下午|就下午|下午出发/.test(s) && !fields.start) fields.start = 810
@@ -238,7 +253,7 @@ function parsePlanChange(s, state) {
       edit = { type: 'remove', id: place || state.order.at(-1) }
     else if (
       matches.length &&
-      /增加|加上|加个|加一|想去|再去|插入|顺带|顺便/.test(s) &&
+      /增加|加上|加个|加一|加入|加进|排进|加到(?:行程|路线)|想去|再去|插入|顺带|顺便/.test(s) &&
       !state.order.includes(place)
     )
       edit = { type: 'append', id: place }
@@ -293,6 +308,18 @@ function parsePlanChange(s, state) {
 function planChange(s, state) {
   const single = parsePlanChange(s, state)
   if (!state.order.length) return single
+  const specific = extractPlaces(s)
+  // Visiting another pin does not put it on the timeline. An explicit
+  // "add this one" resolves only to the currently previewed place.
+  if (
+    !specific.length &&
+    state.focus &&
+    !state.order.includes(state.focus) &&
+    /^(?:那就|那|好|好[的啊]|可以|也|就|再|请|帮我|麻烦|把它|把这个|把这站|把这里|把这一处|把这个地方|给我|也把它){0,5}(?:加上|加进去|加进来|加在最后|排进去|加到最后|加进|加入|加到|放进|排进|放入)(?:我|的|原来|原|现有|这个|它|这里|这站|这一站|这处|这一处|行程|路线|里|中|吧|了|去|[呀啊。！!，,])*$/.test(
+      s
+    )
+  )
+    return { edit: { type: 'append', id: state.focus } }
   const instead = extractPlaces(s)
     .filter((m) => !state.order.includes(m.p.id))
     .at(-1)
@@ -356,6 +383,11 @@ export const cleanTrip = (input) => {
   if (isDate(v.date)) t.date = v.date
   if (t.noParks) t.park = false
   if (t.walkOnly && t.near === undefined) t.near = true
+  if (t.walkOnly || t.noRail) {
+    delete t.directRail
+    delete t.fewChanges
+  }
+  if (t.directRail) delete t.fewChanges
   return t
 }
 export function cleanState(raw) {
@@ -371,6 +403,7 @@ export function cleanState(raw) {
     focus: SPOTS.has(v.focus) ? v.focus : null,
     recommendations: ids(v.recommendations, 4),
     avoidIds: ids(v.avoidIds, 30),
+    photoQueue: v.fact === 'photo' ? ids(v.photoQueue, 38) : undefined,
     turn: bounds(v.turn, 0, 1000) ? v.turn : 0,
     mode: ['trip', 'listen'].includes(v.mode) ? v.mode : 'trip',
     strategy: ['gentle', 'scenes'].includes(v.strategy) ? v.strategy : null,
@@ -383,20 +416,31 @@ export function cleanState(raw) {
     muted: cleanMemory(v.muted),
     guesses: safeList(v.guesses, { ...MEMORIES, ...NEEDS }),
     fact: [
-      'event',
-      'hours',
-      'access',
-      'story',
-      'rest',
+      ...agencyTopics,
+      'photo',
       'crowd',
       'unknown',
       'map',
       'walkTime',
-      'transit',
-      'cost'
+      'reviews',
+      'scores',
+      'sources'
     ].includes(v.fact)
       ? v.fact
       : undefined,
+    pendingFact: [
+      ...agencyTopics,
+      'crowd',
+      'map',
+      'walkTime',
+      'reviews',
+      'scores',
+      'sources',
+      'consult'
+    ].includes(v.pendingFact)
+      ? v.pendingFact
+      : undefined,
+    pendingTopic: agencyTopics.includes(v.pendingTopic) ? v.pendingTopic : undefined,
     decline: v.decline === true,
     noMore: v.noMore === true
   }
@@ -479,7 +523,7 @@ export function findOrigin(s, expected = false) {
       /(?:从|住在?|刚到|坐标|家在|人在|就在|出发地[是为:]?|现在在?|我在|我这儿是|我[们俩]在|公司在|学校在|学校是|就读于|距离?|靠近)$/.test(
         before
       ) ||
-      /^(?:地铁)?(?:站|校区)?(?:这[儿边里]|附近|出发|周边|启程|一带|下班|出门|下课|为起点|往外|外面)/.test(
+      /^(?:地铁)?(?:站|校区)?(?:这[儿边里]|附近|旁边|出发|周边|启程|一带|下班|出门|下课|为起点|往外|外面)/.test(
         after
       )
     if (
@@ -539,10 +583,10 @@ const goals = [
   ['history', /历史|古迹|遗址|古建|老城|文化|人文|传统|文物|博物馆|老建筑|园林|了解北京|名胜|京味/g],
   ['art', /室内展|展[览厅馆]|看个?展|逛[个家]?展|美术|画[作廊展]|艺术|看画|文艺|当代艺术/g],
   ['sunset', /太阳(?:慢慢)?(?:落山|落下|下山)|落山|看晚霞|日落|落日|夕阳|晚霞|黄昏|傍晚的光/g],
-  ['nightlife', /夜[景色游晚]|灯[光火会]|亮灯|华灯|夜里/g],
+  ['nightlife', /夜[景色游晚]|灯[光火会]|亮灯|有灯|灯亮|有路灯|华灯|夜里/g],
   ['indoor', /室内|屋里|有空调|屋内|避雨|躲雨|室里|暖和的地方|不淋雨|馆里/g],
   ['read', /看[本会点]?书|读书|阅读|看[一会儿]*书|自习|图书馆|翻书|学习的地方/g],
-  ['outdoor', /室外|户外|露天|晒[晒个]?太阳|透[透个口]?气|吸点新鲜空气/g],
+  ['outdoor', /室外|户外|露天|晒[一会儿晒个]*太阳|透[透个口]?气|吸点新鲜空气/g],
   ['picnic', /野餐|铺[个张]垫子/g],
   ['run', /跑[步跑一]|慢跑|运动一下|去跑/g]
 ]
@@ -607,35 +651,42 @@ const parties = [
   ['solo', /我自己|自己[去走来一个]|独自|独处|单独|一个人|独行|一个去(?!处)|不想社交|就我(?!想)|独游|孤身/]
 ]
 const noPress =
-  /不想被问|想自己决定|不想透露|就给个建议|不要问我在哪|你来挑|帮我挑一?个|就给个建议|给一个就好|先替我定|懒得决定|你帮我决定|不想[说讲]我在哪|你替我决定|不知道[，,。]就是累|帮我推荐一个|一个就行|不用我的位置|不想让你知道|不方便[说提供]|不用知道|不想分享|不提供位置|不想报位置|不用再问|不要再问|不想回答|不必再问|别让我想|能不能不要问|说不上来|说不太清楚|不知道该怎么说|不好说|没法选|我不清楚|不想[再多]?动脑|懒得想|不想再?做?决定|你来选|别再让我|先不说位置|先不说起点|不想[再多]?说|别(再)?问|别再追|不[要用必]问|不想[再多]?选|不想[再多]?答|不想[再多]?想(?!太多)|不回答|跳过|我也?不知道|不知道[呢啊呀了。,.，!！]?$|说不好|随便|听你|你[帮来替给]?(?:我)?[选定看]|你来决定|懒得|都行|都可以|无所谓|给个[地方建议答案]|先给[我个]|直接[来给说推荐安]|不想透露|不想告诉|不想输入|不[太想]+解释|不想费脑|你决定|你推荐吧|只想要答案|就推荐|拿主意|别让我选|不愿意说|不想回答/
+  /(?:直接|干脆|还是|就)?(?:你|帮|替)(?:我|我来)?(?:选|做主|决定)(?:吧|一下|个|一|就|[。！？]|$)|不想被问|想自己决定|不想透露|就给个建议|不要问我在哪|你来挑|帮我挑一?个|就给个建议|给一个就好|先替我定|懒得决定|你帮我决定|不想[说讲]我在哪|你替我决定|不知道[，,。]就是累|帮我推荐一个|一个就行|不用我的位置|不想让你知道|不方便[说提供]|不用知道|不想分享|不提供位置|不想报位置|不用再问|不要再问|不想回答|不必再问|别让我想|能不能不要问|说不上来|说不太清楚|不知道该怎么说|不好说|没法选|我不清楚|不想[再多]?动脑|懒得想|不想再?做?决定|你来选|别再让我|先不说位置|先不说起点|不想[再多]?说|别(再)?问|别再追|不[要用必]问|不想[再多]?选|不想[再多]?答|不想[再多]?想(?!太多)|不回答|跳过|我也?不知道|不知道[呢啊呀了。,.，!！]?$|说不好|随便|听你|你[帮来替给]?(?:我)?[选定看]|你来决定|懒得|都行|都可以|无所谓|给个[地方建议答案]|先给[我个]|直接[来给说推荐安]|不想透露|不想告诉|不想输入|不[太想]+解释|不想费脑|你决定|你推荐吧|只想要答案|就推荐|拿主意|别让我选|不愿意说|不想回答/
 const aloneTalk =
-  /不想听(?:任何)?建议|不想[被再]?推荐[了。！,，!]*$|只想被[人谁]?听|先别(?:跟我|和我|对我)?说去哪|只需要(?:你)?听|先不谈去哪|不谈旅行|不用给我建议|陪陪我|你[能会]陪我|想[要找个有]*人听|先别[给为帮]我推荐|不想聊[出旅][游行]|只需要有人听|别安排(?:旅游|出行|任何|行程|啦|了|$|[，。])|不想听[什么旅游出行任何]*推荐|别[再给我]*推荐(?:了|啦|$|[，。！,!?])|不需要[旅游]*推荐|别给[我些]*建议|不想聊天规划|就想躺下|只想躺着|不想做决定也不想出门|只想(?:跟你|和你|先)?聊|想[跟和]你聊|陪我(?:说|聊)|先聊聊|听我说|听我吐槽|只想倾诉|想吐槽|不想出[去门]|不想去哪|不想动[弹了，。]?$|不推荐|别[提说]出去|不想旅游|不想旅行|不想找地方|先别推荐|只想说[说话]|在家[躺待]|不需要建议|先不[出去走]|不出去|不出门|不想去任何地方|哪[儿里]?都不[去想]|哪都不想去|不想被安排|不找地方|想有人听|只想有人陪我说/
+  /不想听(?:任何)?建议|不想[被再]?推荐[了。！,，!]*$|只想被[人谁]?听|先别(?:跟我|和我|对我)?说去哪|只需要(?:你)?听|先不谈去哪|不谈旅行|不用给我建议|陪陪我|你[能会]陪我|想[要找个有]*人听|先别[给为帮]我推荐|不想聊[出旅][游行]|只需要有人听|别安排(?:旅游|出行|任何|行程|啦|了|$|[，。])|不想听[什么旅游出行任何]*推荐|别[再给我]*推荐(?:了|啦|$|[，。！,!?])|不需要[旅游]*推荐|别给[我些]*建议|不想聊天规划|就想躺下|只想躺着|不想做决定也不想出门|只想(?:跟你|和你|先)?聊|想[跟和]你聊|陪我(?:说|聊)|先聊聊|听我说|听我吐槽|只想倾诉|想吐槽|不想出[去门]|不想去哪|不想动[弹了，。]?$|不推荐|别[提说]出去|不想旅游|不想旅行|不想找地方|先别推荐|只想说[说话]|在家[躺待]|不需要建议|先不[出去走]|不出去|不出门|不想去任何地方|哪[儿里]?都不[去想]|哪都不想去|不想被安排|不找地方|想有人听|只想有人陪我说|不想聊了[。！？]*$/
 const outing =
   /想[去看找]个?|想出[门去]|还是出门|推荐|帮我选|去[哪河公水树]|找[个个间处]|出门[走吧去]|出去[走坐转吧]|带我去|透透气|就去|送我去|出去一下|给我[个点]|可以走走|能去哪|出去也行/
 const quick =
   /^(?:你好[呀啊]?(?:小遇)?|hi|hello|嗨|在吗|哈喽|hey|早上?好?|上午好|晚上好|小遇)[呀啊~。！？!？?]*$/i
-function timing(s, today, next) {
+function timing(s, today, next, minuteOfDay) {
   const clean = s
+    .replace(/(今|明|昨|后天)晚(?!上|饭)/g, '$1晚上')
+    .replace(/(今|明)早(?!上|晨|饭)/g, '$1早上')
+    .replace(
+      /(上午|早上|早晨|下午|中午|傍晚|晚上|约|大概|最迟|最晚|到|从)(\d{1,2}|十一|十二|[一二两三四五六七八九十])点(?!半|\d)/g,
+      '$1$2时'
+    )
     .replace(/(\d+|[一二两三四五六七八九十])点钟/g, '$1点')
+    .replace(/(?<!十)一点(?!半|钟|\d|分|的[高火飞动列班]|出发|到|前|后|开始|返回|结束|整)/g, '些')
     .replace(
       /(?<!上午|中午|下午|晚上|早上|十|到|从|最迟|最晚)一点(?![钟半0-9分出到回整下开始前后要得的从去需返航飞火高])/g,
       '些'
     )
     .replace(
-      /([一二两三四五六七八九十\d])点(?!半|[\d钟出前后回末上下分整起开到才从要得的去需返必须结束就坐离准动走回赶前抵航飞高车火]|[，,。]|$)/g,
+      /([一二两三四五六七八九十\d])点(?!半|[想左准左右\d钟出前后回末上下分整起开到才从要得的去需返必须结束就坐离准动走回赶前抵航飞高车火]|[，,。]|$)/g,
       '$1些'
     )
   const t = parseTime(clean)
   if (t.end != null && t.departureAt == null) t.departureAt = null
-  if (
-    !today &&
-    t.start == null &&
-    /现在就?(?:想|要|可以)?(?:出发|出门|出去|动身|去哪|能去|想去|去散步)|马上出发|这会儿出发|立刻出发/.test(s)
-  ) {
-    const bj = new Date(Date.now() + 8 * 3600000)
-    t.start = Math.min(1439, Math.ceil((bj.getUTCHours() * 60 + bj.getUTCMinutes()) / 5) * 5)
-    t.date = bj.toISOString().slice(0, 10)
-  }
+  const requestedStart = t.start
+  // A delay before leaving is not time spent at the destination.
+  const delay = s.match(
+    /(?:(\d{1,3}|十[一二三四五六七八九]?|[一二两三四五六七八九])个?(半)?|半个?)(小时|钟头|分钟)(?:之|以)?后(?:就|再|才|能|准备|打算|可以|从.{1,10}){0,3}(?:出发|动身|出门|启程)/
+  )
+  const immediate =
+    /(?:现在|这会儿|此刻|马上|就现在|立刻|立即|这就|这就要)(?:就|立马|可以|准备|打算|要|想立即|想马上)?(?:从.{1,12}?(?:出发|走|去)|出发|出门|出去|走吧|走[，。！？!?,]|走$|动身|启程|去哪|能去|去|溜达|动起来)|刚(?:刚)?下(?:班|课).{0,10}(?:马上|直接|想出去|就去|想去|出发|走走)/.test(
+      s
+    ) && !/不是现在|现在不|不想现在|不着急|不打算现在|不用现在|先不出发/.test(s)
   const date = parseDate(s, today)
   if (date) t.date = date
   // A trip can specify both a window and a different one-way limit.
@@ -647,6 +698,7 @@ function timing(s, today, next) {
   if (/半天|一上午|一下午/.test(s)) t.duration = 210
   else if (/一整天|一日|全天|一天|整天|一整日/.test(s)) t.duration = 480
   for (const amount of amounts) {
+    if (delay?.index === amount.index) continue
     const left = s
       .slice(Math.max(0, amount.index - 12), amount.index)
       .split(/[，,。；;、]/)
@@ -661,13 +713,14 @@ function timing(s, today, next) {
         left
       ) ||
       /走(?:不超过|不超|不能超过|最多)$/.test(left) ||
+      (/走$/.test(left) && /^(?:以内|内|之内)/.test(right) && /从|出发|地铁|校区/.test(left)) ||
       (/走(?:个|上)?$/.test(left) &&
         /^(?:以内|内|左右|之内)?(?:的)?(?:能|可|就|以|走)?(?:到|能到|可达)/.test(right)) ||
       /^(?:以内|内|之内)?(?:能|可以|可)?(?:走到|走过去|步行到)/.test(right)
     const oneway =
       walk ||
       /(?:路上|车程|通勤|单程|路程|坐车|地铁|路途|公交|打车).{0,6}$/.test(left) ||
-      /^(?:以内|内)?(?:的)?(?:地铁|车程|能到|能到达|到达|可达|走到|能走到|路程)/.test(right)
+      /^(?:以内|内)?(?:的)?(?:坐|乘|乘坐)?(?:地铁|车程|能到|能到达|到达|可达|走到|能走到|路程)/.test(right)
     const duration =
       amount[0] === '一刻钟'
         ? 15
@@ -681,19 +734,52 @@ function timing(s, today, next) {
     } else t.duration = duration
   }
   if (
-    /来回|往返|回到(?:原|家|校)|回学校|得回来|要回来|回宿舍|要到家|含[来路]|算上路|加上路|就得回|要回去/.test(
+    /来回|往返|回到(?:原|家|校)|回学校|得回来|要回来|回宿舍|要到家|含[来路]|算上路|加上路|就得回|要回去|(?:前|点|点半|时|\d{2}:\d{2})(?:必须|要|得|就)?(?:回来|到家|回去|回家|回校)/.test(
       s
     )
   )
     t.round = true
   if (/不算[来路]|不含[交路]|不算往返/.test(s)) t.round = false
-  if (t.start == null && t.end == null) {
-    if (/夜里|今晚|晚上出|晚上去|只有晚上|晚上好去处|晚上[想有]|晚饭后|天黑后|^晚上$/.test(s)) t.start = 1140
+  const evening = /夜里|今晚|明晚|晚上出|晚上去|只有晚上|晚上好去处|晚上[想有]|晚饭后|天黑后|^晚上$/.test(s)
+  if (t.start == null && (t.end == null || (evening && t.end > 1140))) {
+    if (evening) t.start = 1140
     else if (/下班[后了]?|傍晚|黄昏/.test(s)) t.start = 1020
     else if (/下午|午后/.test(s)) t.start = 840
     else if (/上午|早上|清晨|明早/.test(s)) t.start = 540
   }
-  if (/今晚|明晚/.test(s) && !date) t.date = parseDate(s.includes('明晚') ? '明天' : '今天', today)
+  // Fixed-date evaluation can supply its own Beijing minute. In the live
+  // app an explicit request to leave now always beats "after work" defaults.
+  if (Number.isInteger(minuteOfDay) && today && (!date || date === today)) {
+    const now = Math.min(1439, Math.ceil(minuteOfDay / 5) * 5)
+    const sameDay =
+      date === today &&
+      (evening ||
+        requestedStart != null ||
+        t.end != null ||
+        /今天(?:从|就|想去|要去|出发|出门|去|安排|玩|游|下午|上午|早上)|今日(?:出行|路线|安排|行程)/.test(s))
+    if (immediate || sameDay) {
+      t.date = today
+      if (immediate && requestedStart == null) t.start = now
+      else if (requestedStart == null) t.start = Math.max(t.start || 0, now)
+      else if (requestedStart < minuteOfDay) t.elapsed = 'start'
+      if (t.end != null && t.end <= minuteOfDay) {
+        t.elapsed = 'end'
+        if (requestedStart == null) delete t.start
+      }
+    }
+  }
+  if (
+    delay &&
+    requestedStart == null &&
+    Number.isInteger(minuteOfDay) &&
+    today &&
+    (!date || date === today)
+  ) {
+    const waiting = !delay[1] ? 30 : (num(delay[1]) + (delay[2] ? 0.5 : 0)) * (delay[3] === '分钟' ? 1 : 60)
+    const leave = Math.ceil((minuteOfDay + waiting) / 5) * 5
+    t.date = new Date(Date.parse(today + 'T00:00:00Z') + leave * 60000).toISOString().slice(0, 10)
+    t.start = leave % 1440
+  }
   const count = s.match(
     /(\d{1,2}|十二|十一|[一二两三四五六七八九十])个?人(?:同行|一起|出行|出发|一共|总|共|[，,。]|去|玩|均|的预算|$)/
   )
@@ -731,7 +817,7 @@ function timing(s, today, next) {
   return t
 }
 
-export function localIntent(text, state, today) {
+export function localIntent(text, state, today, minuteOfDay) {
   const original = normalized(redact(text).replace(/\s+/g, ''))
   const s = original
     .replace(
@@ -755,7 +841,15 @@ export function localIntent(text, state, today) {
     cues.withdrawn = false
   }
   const change = planChange(s, state)
-  const origin = findOrigin(s, state.next === 'origin' || (state.trip.near && !state.trip.origin))
+  const origin = findOrigin(
+    s,
+    state.next === 'origin' ||
+      (state.trip.near && !state.trip.origin) ||
+      (!!state.focus &&
+        ['transit', 'walkTime'].includes(state.fact) &&
+        !state.trip.origin &&
+        !/^(去|想去|到|改去|看)/.test(s))
+  )
   const z = origin ? s.slice(0, origin.at) + '出发点' + s.slice(origin.at + origin.word.length) : s
   const matches = extractPlaces(z),
     excluded = matches
@@ -766,6 +860,11 @@ export function localIntent(text, state, today) {
       )
       .map((m) => m.p.id)
   const positive = matches.map((m) => m.p.id).filter((id) => !excluded.includes(id))
+  if (cues.noPlan && positive.length && !cues.wantsRest && !cues.noQuestions && !cues.silence) {
+    cues.staying = false
+    cues.withdrawn = false
+    cues.wantsPlace = true
+  }
   const future = s
     .replace(
       /(?:一直|连续|今天|刚刚|刚)?(?:开|上|赶|写|改|跑|站|坐|走|做|学|加)了(?:快|整整|大概|将近)?(?:半|[一二三四五六七八九十两]+|\d+)个?半?(?:小时|钟头|分钟)(?:的)?(?:会|会了|班|课|作业|报告|论文|项目|实验|程序|代码|答辩|路)/g,
@@ -783,9 +882,23 @@ export function localIntent(text, state, today) {
       /(?:昨天|昨天晚上|今天|刚才)?(?:一直|已经)?(?:从)?(?:早上|下午|晚上)?[\d一二两三四五六七八九十]{1,2}点(?:半)?(?:开始)?(?:上班|工作|开会|上课|站着|考试)/g,
       '之前的事'
     )
-  const patch = timing(future, today, state.next)
+  const patch = timing(future, today, state.next, minuteOfDay)
   if (cues.workload && cues.classPressure && !cues.outgoing && !change.edit) {
-    for (const k of ['start', 'date', 'end', 'duration', 'departureAt', 'travelLimit']) delete patch[k]
+    for (const k of ['start', 'date', 'end', 'duration', 'departureAt', 'travelLimit', 'elapsed'])
+      delete patch[k]
+  }
+  // A bare counteroffer inherits the unit of the last limit. A visit
+  // (“我只有半小时”) and an approach (“半小时也行”) are different.
+  if (
+    state.trip.travelLimit &&
+    patch.duration &&
+    !patch.travelLimit &&
+    /^(?:那|那就|改成|改为|放宽到|换成|最多|走|步行|改到){0,3}(?:半个?|[一二两三四五六七八九十\d]+个?半?)(?:小时|分钟|钟头)(?:也行|也可以|都行|可以吗|以内|之内|呢|吧|好了|怎么样|行吗|试试|[，。？！?~])*$/u.test(
+      s
+    )
+  ) {
+    patch.travelLimit = patch.duration
+    delete patch.duration
   }
   if (origin) patch.origin = origin.origin
   if (
@@ -814,6 +927,21 @@ export function localIntent(text, state, today) {
     if (n >= 0 && order[n] && !/不要|不想要|不去|别去|删|换掉/.test(s)) positive.push(order[n])
   }
   const cleaned = z
+    // Normalise the scope of the negative before splitting combined exclusions.
+    // “不想在湖边” excludes a shore, not every activity mentioned in the clause.
+    .replace(
+      /(?:不要|不想|别|别再|不要再|不再)(?:给我|跟我|帮我|向我)?(?:推荐|安排|选|挑)(?=河边|湖边|水边|公园|湖畔|树下|景点|室内)/g,
+      '不去'
+    )
+    .replace(
+      /(?:不想|不愿|不要|不喜欢|别|不能|不)(?:再|去|在|去到|去看|靠近|待在|坐在|沿着|走在|待|选|走|靠|找|逛|去那种|去到那种|推荐){1,4}(?:黑漆漆|黑乎乎|没灯|黑黑|很黑|偏僻|偏|没人的|拥挤|很吵|人多|好多人|热闹|喧闹|湿滑|没有灯|没有路灯|嘈杂|有很多人)?的?(?=水边|河边|湖边|河岸|湖岸|河畔|湖畔|小河|树下)/g,
+      '不去'
+    )
+    .replace(
+      /(?:不想|不要|不|别|不愿)(?:靠近|靠|再|去|看见|看到|有|看)*(?:水|湖|河)(?=[，,。！!？?]|了|和|或|$)/g,
+      (value) => '不去' + value.at(-1) + '边'
+    )
+    .replace(/不怕(?:多|再|继续)?走(?:路|远|几步)?|不介意(?:多|再)?走(?:路|远|几步)?/g, '可以走路')
     .replace(
       /(不想|不要|不去|避开|别去|讨厌|远离)(去|看)?(河边|水边|公园|湖边|树下|湖畔|景点|室内|美术馆|人群)(?:和|或|或者|以及|、)(公园|水边|湖边|河边|景点|人群|美术馆|树下|室内)/g,
       '$1$2$3，$1$2$4'
@@ -831,9 +959,11 @@ export function localIntent(text, state, today) {
     patch.noParks = false
   if (
     !parkRefused &&
-    /想去.{0,5}公园|找.{0,6}公园|在.{0,4}公园|去公园|看个公园|选.{0,4}公园|^公园$/.test(cleaned) &&
+    /想去.{0,9}公园|找.{0,10}公园|在.{0,4}公园|去公园|看个公园|选.{0,4}公园|^公园$|(?:安静|有树荫|少人|人少|阴凉|近|清静|散步|免费)的?小?公园/.test(
+      cleaned
+    ) &&
     !positive.length &&
-    !/[不没]一定|不必|不非得|也可以|不想[去进]?景区/.test(cleaned)
+    !/[不没]一定|不必|不非得|公园(?:也|都)(?:可以|行|成)|不想[去进]?景区/.test(cleaned)
   ) {
     patch.park = true
     patch.noParks = false
@@ -845,6 +975,10 @@ export function localIntent(text, state, today) {
     const [a, b] = negative ? [remove, add] : [add, remove]
     if (!a.includes(key)) a.push(key)
     if (b.includes(key)) b.splice(b.indexOf(key), 1)
+  }
+  if (remove.includes('riverbank') && remove.includes('lakeside')) {
+    if (add.includes('water')) add.splice(add.indexOf('water'), 1)
+    if (!remove.includes('water')) remove.push('water')
   }
   const plus = (g) => {
     if (!add.includes(g) && !remove.includes(g)) add.push(g)
@@ -858,6 +992,14 @@ export function localIntent(text, state, today) {
   const party = parties.find(([, re]) => {
     const m = partyClause.match(re)
     if (!m) return false
+    // Someone mentioned in a backstory is not necessarily coming along.
+    if (
+      /被(?:我|我的|一个|几个|有个)?$/.test(partyClause.slice(0, m.index)) ||
+      /^(?:刚|又|今天|刚刚|昨天)?(?:说了我|说了|批评|骂|不理我|训|拒绝我)/.test(
+        partyClause.slice(m.index + m[0].length)
+      )
+    )
+      return false
     const left = partyClause.slice(0, m.index),
       right = partyClause.slice(m.index + m[0].length)
     return (
@@ -869,7 +1011,14 @@ export function localIntent(text, state, today) {
       !cues.needsListener
     )
   })
-  if (party) patch.party = party[0]
+  if (
+    /(?:现在|我|还是|改成|就|只)(?:想|要|决定)?(?:自己|单独|独自|一个人)(?:去|走|出|逛|待|看|坐|来|旅行|出发|散步)/.test(
+      s
+    ) &&
+    !/不(?:再|是|太)?想(?:自己|一个人|单独|独自)/.test(s)
+  )
+    patch.party = 'solo'
+  else if (party) patch.party = party[0]
   else if (
     /(?:不带|不跟|不和|不陪|不约|不再带).{0,5}(?:父母|爸妈|朋友|同学|同事|孩子)|(?:同学|朋友|爸妈|家人).{0,3}(?:不去|没空|来不)/.test(
       s
@@ -909,6 +1058,20 @@ export function localIntent(text, state, today) {
     const idx = add.indexOf('talk')
     if (idx !== -1) add.splice(idx, 1)
   }
+  if (/(?:有些|有点|有一点|有|想要)(?:人流|人声|人在|人陪着走)/.test(s) && !missing('lively')) plus('lively')
+  if (/别太挤|不太挤|避开高峰|不想挤|别挤|不要挤/.test(s)) {
+    patch.crowd = true
+    if (any('lively')) plus('local')
+  }
+  if (
+    any('lively') &&
+    /不想(?:跟人|和人|跟别人|和别人)?(?:社交|说话|交流)/.test(s) &&
+    !/人少|没什么人|别太挤|不想挤|不挤|不要挤|不太挤|避开人群|太多|不想见人/.test(s)
+  ) {
+    patch.crowd = false
+    if (!/想安静|想清静|喜欢安静|要安静|想静静/.test(s) && add.includes('quiet'))
+      add.splice(add.indexOf('quiet'), 1)
+  }
   if (cues.mixed) {
     patch.crowd = true
     plus('local')
@@ -944,7 +1107,7 @@ export function localIntent(text, state, today) {
   }
   if (/景点也|热门也|都可以去/.test(s)) patch.localOnly = false
   if (
-    /在学校旁边|在学校边上|学校周围|校门口|校区旁|学校旁边|就近|不想走太远|就[在去]?附近|周边|别太远|近[点一点些的]|不想[去跑走得太那]*远|离.{0,9}近|家[门附]口|不折腾|太远了|不想坐车|附近|最近的|近一点/.test(
+    /在学校旁边|在学校边上|学校周围|校门口|校区旁|学校旁边|就近|不想走太远|就[在去]?附近|周边|别太远|(?:别|不要|不用)(?:安排|让|带|推荐|给我|让我|带我|我)?(?:跑|去|坐车|离我|走)(?:那么|这么|很|太)?远|近[点一点些的]|不想[去跑走得太那]*远|离.{0,9}近|家[门附]口|不折腾|太远了|不想坐车|附近|最近的|近一点/.test(
       s
     )
   )
@@ -966,6 +1129,36 @@ export function localIntent(text, state, today) {
     patch.near = false
     patch.radius = null
     patch.travelLimit = null
+    patch.walkOnly = false
+  }
+  if (/不(?:用|限)考虑换乘|不要求直达|换乘也行|可以(?:多次)?换乘|不介意换乘|换乘没关系|不限交通/.test(s)) {
+    patch.directRail = false
+    patch.fewChanges = false
+  } else if (
+    /(?<!尽量)(?:地铁|坐车)?(?:不想|别|不要|不用|不能|不)(?:再|让我|给我)?(?:转车|换乘|换线|倒车)|只(?:坐|想要|要|选)(?:地铁)?直达|地铁(?:能)?直达(?![吗么？?])/.test(
+      s
+    )
+  ) {
+    patch.directRail = true
+    patch.noRail = false
+    patch.walkOnly = false
+  } else if (
+    /少(?:一点|些|点)?(?:转车|换乘|倒车|换线)|(?:换乘|倒车)(?:次数)?(?:少|最少|能少)|尽量(?:不|别)换乘/.test(
+      s
+    )
+  ) {
+    patch.fewChanges = true
+    patch.noRail = false
+    patch.directRail = false
+    patch.walkOnly = false
+  }
+  if (
+    /(?:不要|不想|别|不|不愿|不打算|不喜欢)(?:再|坐|乘坐|搭|挤|乘){0,3}地铁|避开地铁/.test(s) &&
+    !/不想(?:坐|搭)地铁(?:换乘|转车)/.test(s)
+  )
+    patch.noRail = true
+  if (/地铁也行|可以(?:坐|搭|乘坐)地铁|坐地铁也可以|不限交通|还是(?:坐|搭)地铁/.test(s)) {
+    patch.noRail = false
     patch.walkOnly = false
   }
   const radius =
@@ -996,7 +1189,9 @@ export function localIntent(text, state, today) {
   )
     patch.one = true
   if (/多[去看逛玩排]|多[一两几]站|还想去|再加|再来[两几][站个处]/.test(s)) patch.one = false
-  if (/下雨|雨天|避雨|躲雨|淋雨|怕晒|太晒|怕冷|有雨|雨好大/.test(s) && !/没下雨|不下雨|雨停|不怕雨/.test(s))
+  if (/怕晒|不晒|太晒|有遮阴|阴凉|躲太阳|不想晒太阳|想避开太阳|别晒|树荫/.test(s) && !any('indoor'))
+    plus('green')
+  if (/下雨|雨天|避雨|躲雨|淋雨|怕冷|有雨|雨好大/.test(s) && !/没下雨|不下雨|雨停|不怕雨/.test(s))
     patch.rain = true
   if (/天晴|没下雨|不下雨|雨停|不怕雨|去户外|还是想在外面|室外也行/.test(s)) patch.rain = false
   if (missing('indoor') || (any('outdoor') && !patch.rain)) patch.outside = true
@@ -1070,7 +1265,7 @@ export function localIntent(text, state, today) {
     patch.need = 'energy'
   if (any('sit') && (patch.short || !any('lively', 'talk'))) patch.need = 'rest'
   if (
-    /站了[一整]天|站了.{0,4}小时|站了一整天|身体上|累的是身体|脚累|腿累|累在腿|站了一天|坐着歇|没体力|坐着就好/.test(
+    /站了[一整]天|站了.{0,4}小时|站了一整天|身体上|累的是身体|(?:两条|双)?(?:腿脚|腿|脚)(?:特别|真的|已经|好|很|太|有点|又|超){0,3}累|累在腿|站了一天|坐着歇|没体力|坐着就好/.test(
       s
     )
   ) {
@@ -1097,20 +1292,31 @@ export function localIntent(text, state, today) {
   }
   if (state.next === 'scene' && /^(前者|第一个|一|1)$/.test(s)) plus('water')
   if (state.next === 'scene' && /^(后者|第二个|二|2)$/.test(s)) plus('green')
+  if (
+    /没人(?:认识|打扰|过来)|没有人(?:打扰|的地方)|别有人打扰|不想被(?:人|谁)?打扰|不想碰[到见]熟人|不要遇到熟人|一个人.{0,6}哭一会|地方哭一会/.test(
+      s
+    ) &&
+    !any('lively')
+  ) {
+    plus('quiet')
+    patch.crowd = true
+  }
   if (any('lively') && !patch.crowd && !any('quiet') && !remove.includes('quiet')) remove.push('quiet')
   if (any('quiet') && !any('lively') && !remove.includes('lively')) remove.push('lively')
   if (any('indoor') && !any('outdoor') && !remove.includes('outdoor')) remove.push('outdoor')
   if (!patch.rain && any('outdoor') && !any('indoor') && !remove.includes('indoor')) remove.push('indoor')
   const skip =
+    cues.noQuestions ||
     (noPress.test(s) &&
       (!/不知道去哪|没想好去哪/.test(s) || state.turn > 0 || /随便|你定|别问|直接/.test(s))) ||
     (/^(?:嗯+|好吧|算了|好|可以|行|不知道|没想好|不确定|说不清|都好)[呀啊吧呢。~]*$/.test(s) && !!state.next)
   const pause =
     cues.withdrawn ||
     cues.needsListener ||
-    ((aloneTalk.test(s) ||
-      (!!state.focus &&
-        /想到.{0,14}(?:难受|烦|压抑|焦虑)|好难过|特别难受|我想哭|我想跟你说|都没有人理解我/.test(s))) &&
+    (!cues.explicitlyGoing &&
+      (aloneTalk.test(s) ||
+        (!!state.focus &&
+          /想到.{0,14}(?:难受|烦|压抑|焦虑)|好难过|特别难受|我想哭|我想跟你说|都没有人理解我/.test(s))) &&
       !/不想出去太远|不想出门太远|不想去哪儿玩|还是想出去|不[想去要]*出[去门](?:旅游|旅行|远门).{0,10}(?:附近|散步|走走|河边|公园)|不去旅[游行].{0,8}(?:附近|散步|走走|河边|公园)/.test(
         s
       ))
@@ -1119,7 +1325,18 @@ export function localIntent(text, state, today) {
     ((state.mode === 'listen' && cues.outgoing && !cues.needsListener) ||
       outing.test(s) ||
       positive.length > 0 ||
-      (add.some((g) => g !== 'talk') && state.mode === 'listen' && /想|去|找/.test(s)))
+      (add.some((g) => g !== 'talk') &&
+        state.mode === 'listen' &&
+        /想|去|找|有没有.{1,20}(?:地方|去处|公园|河边|好去的)/.test(s)))
+  // A short acknowledgement after a decision does not call for the same
+  // recommendation again. An explicit “换一个” or extra constraint still wins.
+  const settled =
+    !!(state.focus || state.order.length) &&
+    state.mode !== 'listen' &&
+    !state.next &&
+    /^(?:嗯+|行|好(?:吧|的|呀|啊)?|可以|就这样|知道了|收到|明白了|没问题|随便|听你的?|你定|都行|都可以|无所谓|我也?不知道|就按这个|先这样就好|可以的|行吧|好嘞)[呀吧啊哈啦哦嗯了呢。!！~～…]*$/.test(
+      s
+    )
   const explicit =
     /记住|记下|记着|记得我|以后都|以后请|忘掉|忘了|别记|删除我的偏好|不要记|不要再提|不要记住|永久偏好|一直喜欢/.test(
       s
@@ -1141,31 +1358,31 @@ export function localIntent(text, state, today) {
     /换一处|没兴趣|换掉它|换[一另两]?[个家处地种批条]|再来[一两]?个|还有别的|另外[一家个处]|其他的|没兴趣|这[个里]不|去过了|不喜欢这|换换(?!脑|心|气|环境|空气|状态|口味)|换一下(?!脑|心|气|环境|空气|状态|口味)|换推荐|换一换|不满意|不太喜欢|有别的|别的地方|还有吗|别的呢|再推荐|换掉|太远了|不想去这/.test(
       s
     )
-  const plan =
+  let plan =
     (!state.order.length &&
       !/不想(要|做)?计划|不用路线|不需要路线|不要路线|就一个地方/.test(s) &&
       ((patch.start != null && patch.end != null) ||
         (patch.duration >= 450 && /逛|玩|游|出行|去/.test(s)))) ||
-    (/^想去$|^就这[里个儿]吧|安排|计划|规划|安排行程|一日[游行]|一日的|一天[游行]|路线|行程|怎么[玩安排逛]|怎么玩|下一站|串[一起联]|出发吧|就[去选]第[一二12]|就[去选]这|选[这定]|就它|决定去|来一条|定了|做个[攻略路]|日程|去那[儿里]吧|加到[路线行程]|帮我排/.test(
+    (/^想去$|^就这[里个儿]吧|(?<!别|不|不用|不要|先别|不想)安排|(?:给我|帮忙|帮我|想|^|[，,。])排(?:个|一|两|三|半|条|好)|计划|规划|安排行程|一日[游行]|一日的|一天[游行]|路线|行程|怎么[玩安排逛]|怎么玩|下一站|串[一起联]|出发吧|就[去选]第[一二12]|就[去选]这|选[这定]|就它|决定去|来一条|定了|做个[攻略路]|日程|去那[儿里]吧|加到[路线行程]|帮我排/.test(
       s
     ) &&
       !/不[想要用]+[做排安定行规]+|先别安|不用路线|别排行程|不需要[你有]*安排/.test(s))
-  const topic = /儿童票|学生票|老人票|票价|票务|门票|收费|价格|多少钱|免费|买票/.test(s)
-    ? 'cost'
-    : /公共交通|怎么去|怎么走|地铁|公交|交通路线/.test(s) && !/管[制控]|临时/.test(s)
-      ? 'transit'
-      : /历史|故事|典故|文化|来历|介绍|过去的事/.test(s)
-        ? 'story'
-        : /座位|椅子|有座|卫生间|厕所|饮水|歇脚|能坐|有长椅|有地方坐|洗手间/.test(s)
-          ? 'rest'
-          : /无障碍|限行|轮椅|电梯|少台阶|入口怎么|台阶多|推车/.test(s)
-            ? 'access'
-            : /活动|管制|管控|封路|施工|临时关闭/.test(s)
-              ? 'event'
-              : 'hours'
+  if (cues.noPlan) plan = false
+  const topic = consultationTopic(s)
+  const decline =
+    /(?:别|不要|不用|不必|不想|无需|先不|拒绝|取消|不准|禁止|不同意|别再)[^，。！？,!?]{0,15}(?:文旅|旅游局|官方|机构|转发|发送|转给|转接|外发|发出去)|(?:文旅|旅游局|机构)[^，。！？,!?]{0,6}(?:别问|先不问|不用|不问|算了)/.test(
+      s
+    ) ||
+    (!!state.fact &&
+      /^(?:我|这次|那|还是|先){0,3}(?:不想|不必|不用|不要|不|取消|别)(?:再|先|继续)?(?:问|转|发|咨询|转发|转接|发送|这次询问)(?:了|吧|啦|哈|[。！!？?])*$/.test(
+        s
+      ))
   const consult =
-    /文旅|旅游局|机构|问官方|找官方|官方[的怎回复答说]|问下当地|帮我问|问一问.*[馆园]|问问当地/.test(s) &&
-    !/不[要想必用]|别问|不转/.test(s)
+    !decline &&
+    /文旅|旅游局|机构|问官方|找官方|官方(?:怎么说|如何回答|回复了什么)|问下当地|帮我问|问一问.*[馆园]|问问当地/.test(
+      s
+    ) &&
+    !/文旅(?:局|部门)?(?:的)?(?:来源|网站|资料|原文|官网|链接)|不想转发|别问/.test(s)
 
   let ask
   if (/为什[么麽]|为什么是|怎么选的|啥原因|理由|适合我吗|怎么知道|有何好处|为啥/.test(s)) ask = 'why'
@@ -1183,7 +1400,7 @@ export function localIntent(text, state, today) {
   )
     ask = 'transit'
   if (
-    /客流|人流|人多吗|人多不多|挤吗|现在挤|现在人|吵吗|安静吗|人会多|拥挤吗|会不会很挤|人少吗|有没有人|排队吗|有多挤|真的安静/.test(
+    /客流|(?<!点|有|些|一)人流|人多吗|人多不多|人(?:真的|会不会|会|很|挺|真有|到底|有那么|真|那么|比较){0,3}(?:少|多|挤)(?:[吗么呢？?]|不多)|挤吗|现在挤|现在人|吵吗|安静吗|人会多|拥挤吗|会不会很挤|人少吗|有没有人|排队吗|有多挤|真的安静/.test(
       s
     )
   )
@@ -1194,7 +1411,31 @@ export function localIntent(text, state, today) {
     )
   )
     ask = 'how'
-  if (/从.+怎么走|怎么走过去|怎么走到|几路车|公交直达吗|地铁直达吗/.test(s)) ask = 'transit'
+  const returnTrip =
+    /怎么(?:走|坐车|坐地铁)?回(?:来|去|家|学校|校|宿舍|到|程|[？?]|$)|(?:回程|返程)(?:路线|线路|怎么|如何|交通|坐什么|呢|[？?]|$)/.test(
+      s
+    )
+  const routeQuestion =
+    returnTrip ||
+    (!!(origin || state.trip.origin) &&
+      !!(positive.length || state.focus) &&
+      /(?:到|去).{0,14}(?:要多久|多长时间|几分钟|多少分钟)/.test(s)) ||
+    (!!(state.focus || positive.length) &&
+      /(?:坐|乘)?地铁.{0,20}几站|直达.{1,16}(?:吗|么|[?？])|几站[?？吗么]$|怎么搭车|怎么乘车|需要转车|换[几多少]+次/.test(
+        s
+      )) ||
+    /从.+怎么走|怎么走过去|怎么走到|几路车|公交直达吗|地铁(?:能|可以)?直达(?:吗|么|[?？])|怎么换乘|怎么倒车|怎么转车|地铁(?:路线|方案|线路|咋走|咋坐|坐几站)|换(?:几次|几趟|几站|多少次)|坐几站|需要换乘|能直达吗|有没有直达|换乘.*怎么|坐地铁去.+怎么走|(?:坐|乘)?地铁.{0,4}怎么走|能(?:不能)?不换乘|不换乘[吗么呢]|用不用(?:换乘|倒车)|要不要换乘|倒几次车/.test(
+      s
+    )
+  if (
+    routeQuestion ||
+    ((state.focus || positive.length) &&
+      !plan &&
+      (patch.directRail || patch.fewChanges) &&
+      !switchPlace &&
+      !/推荐|找个|换个|筛选|换一|选个/.test(s))
+  )
+    ask = 'transit'
   if (
     /要买票|用买票|买票吗|门票|多少钱|花费|贵吗|免费[吗么]|收费|价格|要钱|预算多少|费用/.test(s) &&
     !patch.budget &&
@@ -1202,7 +1443,15 @@ export function localIntent(text, state, today) {
     !/免门票的|不要门票|想去免费|免费的地方/.test(s)
   )
     ask = 'cost'
-  if (/出处|依据|来源|证据|哪来的|评价|口碑|游客怎么|谁说的|有人说/.test(s)) ask = 'sources'
+  if (/评价|口碑|游客怎么|网友怎么|游客都怎么|别人怎么说|游客觉得|游客说什么|点评/.test(s)) ask = 'reviews'
+  if (
+    /评分|几分(?!钟)|多少分(?!钟)|打分|几颗星|几星|星级|评了多少|多少条点评|平台得分|平台分数|分数如何|打几分/.test(
+      s
+    ) &&
+    !/给你打|我的评价|我给.*分|我要打分/.test(s)
+  )
+    ask = 'scores'
+  if (/出处|依据|来源|证据|哪来的|谁说的|有人说/.test(s) && ask !== 'scores') ask = 'sources'
   if (/历史|故事|来历|有何典故|什么来头/.test(s) && /什么|哪些|讲|说|有[多没哪]|介绍|来历/.test(s))
     ask = 'story'
   if (
@@ -1221,7 +1470,9 @@ export function localIntent(text, state, today) {
   )
     ask = 'unknown'
   if (
-    /发个?定位|能发定位|地图|在哪[儿里]|在哪个区|具体地址|怎么导航|发个地址|定位在哪/.test(s) &&
+    /发个?定位|能发定位|地图|在哪(?:[儿里]|[？?呢啊呀]|$)|在哪个区|具体地址|怎么导航|发个地址|定位在哪/.test(
+      s
+    ) &&
     !/离我|附近推荐|地图周边/.test(s)
   )
     ask = 'map'
@@ -1230,7 +1481,103 @@ export function localIntent(text, state, today) {
     /[?？吗没]|能不能/.test(s)
   )
     ask = 'rest'
+  if (
+    state.focus &&
+    !ask &&
+    state.fact === 'transit' &&
+    !plan &&
+    !switchPlace &&
+    !positive.length &&
+    !add.length &&
+    !remove.length &&
+    (patch.noRail != null || patch.fewChanges != null || patch.directRail != null)
+  )
+    ask = 'transit'
+  if (routeQuestion && !/一日|行程|安排|规划|排条|重新排/.test(s)) plan = false
+  if (
+    ask === 'transit' &&
+    !state.focus &&
+    !positive.length &&
+    /推荐|找[一个处家条]+|想去[个一]|换[个处]|选[一个条]+/.test(s)
+  )
+    ask = undefined
+  if (
+    state.focus &&
+    !positive.length &&
+    !plan &&
+    !ask &&
+    /^(?:(?:我|先|能否|下次|想|希望|尽量|最好|还是|就|要|有|有没有|能不能|怎么|再|可不可以|请|可以|想要|找){0,5})(?:少换乘|少倒车|不换乘|直达|坐地铁|改坐地铁|地铁|乘地铁|走过去|怎么走|地铁线路)(?:的|版本|办法|方案|呢|吧|吗|怎样|么|看看|走|可以吗|[?？。！!])*$/u.test(
+      s
+    )
+  )
+    ask = 'transit'
+  if (
+    state.focus &&
+    !positive.length &&
+    !plan &&
+    !ask &&
+    origin &&
+    ['transit', 'walkTime'].includes(state.fact) &&
+    !add.length &&
+    !remove.length &&
+    !change.edit &&
+    !switchPlace &&
+    !patch.duration &&
+    !patch.travelLimit &&
+    !patch.near &&
+    !/找|想去|附近|推荐|玩|不想|安排|看看/.test(s)
+  )
+    ask = state.fact
+  if (
+    topic === 'access' &&
+    /无障碍|轮椅|电梯|坡道|推车|台阶/.test(s) &&
+    /入口|怎么|通行|在哪|能不能|是否|有没有|[吗么呢？?]/.test(s)
+  )
+    ask = 'access'
+  if (topic === 'rest' && /卫生间|厕所|洗手间|饮水|歇脚点/.test(s)) ask = 'rest'
+  if (topic === 'event' && /管控|临时活动|有.{0,4}活动|封路|交通管制|施工|限行/.test(s)) ask = 'event'
+  if (
+    ['pets', 'parking', 'storage', 'charging'].includes(topic) &&
+    (state.focus || positive.length || /[?？吗么哪]|如何|能否|可不可以|能不能|有没有/.test(s))
+  )
+    ask = topic
+  if (
+    !ask &&
+    !plan &&
+    state.order.length &&
+    positive.length &&
+    !change.edit &&
+    !switchPlace &&
+    !excluded.length &&
+    !/重新|放弃|单独|只去|不要这|改去|替换|换成|重来|不去/.test(s)
+  )
+    ask = 'map'
+  if (
+    state.order.length &&
+    positive.length &&
+    /(?:先|只|就)?(?:看一?看|瞧一?瞧|了解一下|想了解|看看|看下|查一下|瞅瞅|查查).{0,14}(?:公园|水边|景点|怎么样|如何)|暂时不加|先别加|先不加|不改行程|别加进|不要加进|别动原|不要动原|只看地图/.test(
+      s
+    ) &&
+    !consult &&
+    !/重新排|重新规划/.test(s)
+  ) {
+    if (!ask || ask === 'keepPlan') ask = 'map'
+    plan = false
+    change.edit = undefined
+  }
+  if (cues.noPlan && cues.wantsPlace && ask === 'transit' && !/地铁|怎么去|交通|如何到/.test(s))
+    ask = undefined
   if (consult) ask = 'consult'
+  const factFollowup =
+    state.mode === 'listen' &&
+    !pause &&
+    !!(state.focus || positive.length) &&
+    !!ask &&
+    !['intro', 'thanks', 'hello'].includes(ask) &&
+    (positive.length ||
+      /那里|那儿|这个地方|这儿|刚才|这里|那边|这边|怎么去|票价|收费|门票|人[会很多少]|地铁|路线|文旅|几点开/.test(
+        s
+      ))
   if (
     /(?:改用|就用|换成|改成|就换|换到|选|还是用)(?:这条|那个|刚才的)?室内(?:的)?(?:备选|路线|行程|方案)|(?:采用|换成|改用|就用)(?:这条|那个|刚才的)?雨天(?:备选|路线|行程|方案)/.test(
       s
@@ -1275,11 +1622,42 @@ export function localIntent(text, state, today) {
     !/(?:给我|只[要看想]|换个|找个|想去|推荐|筛选|挑个).{0,8}(?:免费|免票)|免费(?:的)?(?:地方|景点|公园|展馆)/.test(
       s
     )
-  if (priceQuestion && ask !== 'consult') ask = 'cost'
+  if (priceQuestion && !['consult', 'parking', 'storage', 'charging', 'pets'].includes(ask)) ask = 'cost'
   if (ask === 'map' && patch.origin === null && !positive.length) ask = undefined
+  if (
+    ask === 'crowd' &&
+    /有没有人(?:少|气|不多|流量小|少点|不挤|比较少|没那么多)|避开人流|不要人流/.test(s) &&
+    !positive.length
+  )
+    ask = undefined
   if (ask === 'cost' && !priceQuestion && patch.free && !/多少钱|多少元|贵吗/.test(s)) ask = undefined
-  if (ask === 'transit' && /(?:步行|步走|走路|走到|走过去|走着|走要|走多久|走几分钟|走多远)/.test(s))
+  if (
+    ask === 'transit' &&
+    !/地铁|换乘/.test(s) &&
+    /(?:步行|步走|走路|走到|走过去|走着|走要|走多久|走几分钟|走多远)/.test(s)
+  )
     ask = 'walkTime'
+  const nextPhoto =
+    state.fact === 'photo' &&
+    /^(?:好[的啊]?|能不能|请|再|另外|也|那就|我想|给我|想){0,4}(?:换|来|看|给|发|看看|看下|还有)(?:另外|另)?一?张(?:照片|图片|图|实景|实拍|风景)?[吧呢呀吗啊。？?!！]*$/.test(
+      s
+    )
+  if (
+    !consult &&
+    !decline &&
+    !['scope', 'booking', 'sources'].includes(ask) &&
+    (nextPhoto ||
+      (/(?:想看|看看|看[一张眼下]|换[一张]|给我看|来[一张]|发[一张]|给[一张]|发给我|有没有|有.{0,10}的|能看|只看|只想看|瞧瞧|看点|看幅).{0,18}(?:照片|图片|实景|实拍|相片|风景图)|^(?:照片|图片|实景|实拍)[呢么吗。？?]*$/.test(
+        s
+      ) &&
+        !/(?:不想|别|不要|不需要|不用|没必要)(?:再|只|继续|现在)?(?:看|给我|发).{0,8}(?:照片|图片|实景|相片)|拍[个张几些一两]*照片|拍好看|拍照打卡|适合拍/.test(
+          s
+        )))
+  ) {
+    ask = 'photo'
+    plan = false
+    change.edit = undefined
+  }
   const generic =
     /没有头绪|随便玩玩|都可以|不知道|不确定|没想好|没主意|想出去|去哪|推荐|想玩|周末|下班|走走|出去玩|出门|放松|透透气/.test(
       s
@@ -1295,13 +1673,17 @@ export function localIntent(text, state, today) {
     editError: change.editError,
     skip,
     pause,
-    resume,
+    resume: resume || !!factFollowup,
+    settled,
     privacy,
     memory,
     plan,
     ask,
+    returnTrip,
+    nextPhoto,
     topic,
     consult,
+    decline,
     reject,
     switchPlace,
     generic,

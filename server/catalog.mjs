@@ -1,3 +1,4 @@
+import { reviewScope } from './reviews.mjs'
 import places from '../data/beijing.json' with { type: 'json' }
 import refs from '../data/evidence.json' with { type: 'json' }
 import pics from '../data/photos.json' with { type: 'json' }
@@ -18,14 +19,17 @@ export const WIDE = wide.jingwide
 export const PLACES = places.map((p) => ({
   ...p,
   tags: [
-    ...p.tags,
-    ...(p.tags.includes('water')
-      ? ['river', 'moon', 'canal', 'haitang'].includes(p.id)
-        ? ['riverbank']
-        : ['lakeside']
-      : [])
+    ...new Set([
+      ...p.tags,
+      ...(p.tags.includes('water')
+        ? ['river', 'moon', 'canal', 'haitang'].includes(p.id)
+          ? ['riverbank']
+          : ['lakeside']
+        : [])
+    ])
   ],
   photo: pics[p.id],
+  reviews: reviewScope(p.id),
   sources: refs[{ canal: 'bamboo', west: 'xi' }[p.id] || p.id]
 }))
 export const SPOTS = new Map(PLACES.map((p) => [p.id, p]))

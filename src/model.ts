@@ -1,6 +1,16 @@
+import agencyLabels from '../data/agency-labels.json'
+
 export type Dict = Record<string, string>
 export type Source = { provider: string; relation: string; url: string; label: string; note: string }
+export type VisitorRating = {
+  provider: 'advisor' | 'trip'
+  score: number
+  count: number
+  vintage: 'recent' | 'earlier' | 'older'
+  url: string
+}
 export type Place = {
+  reviews: { checked: string; scope?: string; reason?: string; scores: VisitorRating[] }
   id: string
   name: string
   area: string
@@ -62,6 +72,9 @@ export type Trip = {
   noParks?: boolean
   park?: boolean
   walkOnly?: boolean
+  fewChanges?: boolean
+  directRail?: boolean
+  noRail?: boolean
   crowd?: boolean
   free?: boolean
   near?: boolean
@@ -70,6 +83,7 @@ export type Trip = {
   outside?: boolean
 }
 export type State = {
+  decline?: boolean
   trip: Trip
   order: string[]
   changes: Record<string, number>
@@ -83,7 +97,36 @@ export type State = {
   guesses: string[]
   strategy: string
 }
+export type RailJourney = {
+  segments: {
+    line: string
+    color: string
+    from: string
+    to: string
+    via: string[]
+    direction: string
+    minutes: number
+  }[]
+  from: string
+  to: string
+  firstKm: number
+  lastKm: number
+  changes: number
+  stops: number
+  access: number
+  exit: number
+  transfer: number
+  boarding: number
+  inTrain: number
+  defaults: number
+  minutes: number | null
+  needsConnection: boolean
+  outside: string[]
+  fewer: boolean
+  checked: string
+}
 export type Row = {
+  rail?: RailJourney
   kind: 'stop' | 'meal' | 'transfer' | 'pause'
   id?: string
   label: string
@@ -159,6 +202,8 @@ export type Weather = {
   fetched: string
 }
 export type Consult = {
+  validForMs?: number
+  validUntil?: number
   city: string
   disabled?: boolean
   token: string
@@ -202,9 +247,13 @@ export type ResponseBody = {
   plan?: Plan
   matches?: string[]
   leadOnly?: boolean
+  previewOnly?: boolean
   slot?: string
   subject?: string
   fact?: string
+  helpTopic?: string
+  rail?: RailJourney
+  reverse?: boolean
   profile?: Profile
   consent?: Consult
   ballot?: string
@@ -237,15 +286,7 @@ export type Agency = {
   prior: AgencyDraft | null
   metrics?: Record<string, number>
 }
-export const TOPICS: Dict = {
-  hours: '开放与临时闭馆',
-  access: '无障碍通行',
-  event: '活动与交通管控',
-  story: '历史与故事',
-  rest: '歇脚与设施',
-  cost: '票务与收费',
-  transit: '到达与交通'
-}
+export const TOPICS: Dict = agencyLabels
 export const SOURCE: Dict = { official: '官方资料', trip: '携程 / Trip.com', advisor: 'Tripadvisor' }
 export const STRATEGIES: Dict = { gentle: '听懂再问', scenes: '情境二选一' }
 export const URL_APP = 'http://127.0.0.1:4282/'

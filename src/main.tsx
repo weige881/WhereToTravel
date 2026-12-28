@@ -25,6 +25,7 @@ import { postcard } from './export'
 import './base.css'
 import './pages.css'
 import './conversation.css'
+import './rail.css'
 import './map.css'
 import './panels.css'
 import './responsive.css'
@@ -79,8 +80,8 @@ function App({ initial }: { initial: Bootstrap }) {
   const journeys = (list: Journey[]) => update((d) => ({ ...d, journeys: list }))
   const patchTurn = (id: string, v: Partial<Turn>) =>
     setTurns((a) => a.map((t) => (t.id === id ? { ...t, ...v } : t)))
-  const discard = (city?: string) => {
-    void api('consent/discard', { city }).catch(() => {})
+  const discard = (city?: string, token?: string) => {
+    void api('consent/discard', { city, token }).catch(() => {})
   }
   const go = (v: Page) => {
     layers([])
@@ -93,7 +94,7 @@ function App({ initial }: { initial: Bootstrap }) {
   }
   const begin = () => {
     cancel()
-    if (turns.some((t) => t.consent && !t.reply)) discard()
+    if (turn?.consent?.token && !turn.reply) discard(undefined, turn.consent.token)
     setTurns([])
     select('')
     write('')
@@ -159,8 +160,30 @@ function App({ initial }: { initial: Bootstrap }) {
     setPage('chat')
     if (reset) setTurns([])
     const previous = reset ? undefined : turn
-    const state = snapshot || previous?.state || { trip: filters }
-    if (previous?.consent && !previous.reply) discard()
+    // Follow a map/list selection for "这里" without modifying a saved turn.
+    const point =
+      previous &&
+      selected &&
+      previous.state.focus !== selected &&
+      (previous.state.order.includes(selected) || previous.state.recommendations.includes(selected))
+        ? spot(selected)
+        : undefined
+    const state = snapshot ||
+      (point && previous
+        ? {
+            ...previous.state,
+            focus: point.id,
+            city: point.area,
+            fact: undefined,
+            pendingFact: undefined,
+            pendingTopic: undefined
+          }
+        : previous?.state) || { trip: filters }
+    const startedAt = Date.now()
+    if (turn?.consent?.token && !turn.reply) {
+      discard(undefined, turn.consent.token)
+      patchTurn(turn.id, { consent: { ...turn.consent, validUntil: 0 } })
+    }
     try {
       const r = await api<ResponseBody>(
         'chat',
@@ -175,6 +198,7 @@ function App({ initial }: { initial: Bootstrap }) {
         controller.signal
       )
       if (req.current !== controller) return
+      if (r.consent?.token) r.consent.validUntil = startedAt + (r.consent.validForMs || 300000)
       const item = { ...r, id: crypto.randomUUID(), input }
       setTurns((a) => [...a, item])
       if (r.profile) profile(r.profile)
@@ -227,7 +251,7 @@ function App({ initial }: { initial: Bootstrap }) {
       begin()
       return
     }
-    if (turn?.consent) discard()
+    if (turn?.consent?.token) discard(undefined, turn.consent.token)
     const a = turns.slice(0, -1)
     setTurns(a)
     select(a.at(-1)?.state.focus || '')
@@ -250,12 +274,16 @@ function App({ initial }: { initial: Bootstrap }) {
       .catch((e) => toast(errorText(e)))
   }
   const confirm: AppValue['confirm'] = async (t, yes) => {
-    if (!t.consent?.token || t.reply || lock.current || waiting) return
+    if (!t.consent?.token || turn?.id !== t.id || t.reply || lock.current || waiting) return
+    if ((t.consent.validUntil ?? 0) <= Date.now()) {
+      patchTurn(t.id, { consent: { ...t.consent, validUntil: 0 } })
+      return
+    }
     lock.current = true
     setBusy(true)
     try {
       const reply = await api<AgentReply>('consent', { token: t.consent.token, approve: yes })
-      patchTurn(t.id, { reply })
+      patchTurn(t.id, { reply, ...(!yes ? { state: { ...t.state, decline: true } } : {}) })
     } catch (e) {
       patchTurn(t.id, {
         reply: { cancelled: true, demo: false, name: '', city: '', answer: errorText(e), ms: 0 }

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -77,7 +77,8 @@ import { Bird, Fav } from './pages'
 import { TripBoard } from './conversation'
 import { calendar } from './export'
 import { Studio } from './studio'
-import { Study } from './study'
+import { EvidenceSummary } from './proof'
+const Study = lazy(() => import('./study').then(({ Study }) => ({ default: Study })))
 const captions: Record<Sheet, string> = {
   login: '我的行遇',
   prefs: '旅行偏好',
@@ -169,7 +170,15 @@ export function Overlays() {
           ) : kind === 'studio' ? (
             <Studio />
           ) : kind === 'study' ? (
-            <Study />
+            <Suspense
+              fallback={
+                <p className="intro" role="status">
+                  正在加载对话对照…
+                </p>
+              }
+            >
+              <Study />
+            </Suspense>
           ) : kind === 'details' && current ? (
             <Details v={current} />
           ) : kind === 'calendar' ? (
@@ -654,7 +663,12 @@ function Spot({ p }: { p: Place }) {
       <div className="sticky-actions">
         <button
           className="secondary"
-          onClick={() => void send('看看' + p.name, { type: 'choose', id: p.id })}
+          onClick={() =>
+            void send(
+              '看看' + p.name,
+              plan ? { type: 'ask', question: 'map', id: p.id } : { type: 'choose', id: p.id }
+            )
+          }
         >
           <Map />
           看地图
@@ -681,7 +695,8 @@ function Spot({ p }: { p: Place }) {
   )
 }
 function Sources({ p }: { p: Place }) {
-  const { data, open, send, waiting } = useApp()
+  const { data, open, send, waiting, turn } = useApp()
+  const topic = (turn?.subject === p.id && turn.helpTopic) || 'hours'
   const [result, update] = useState<{ links: Source[]; fetched: string } | null>(null)
   const [error, fail] = useState(''),
     [busy, pending] = useState(false)
@@ -690,7 +705,7 @@ function Sources({ p }: { p: Place }) {
     pending(true)
     fail('')
     try {
-      update(await api('latest', { city: p.area, place: p.id, topic: 'hours' }))
+      update(await api('latest', { city: p.area, place: p.id, topic }))
     } catch (e) {
       fail(errorText(e))
     } finally {
@@ -708,9 +723,9 @@ function Sources({ p }: { p: Place }) {
         {p.risk}
       </div>
       <p className="caption">
-        资料整理于 {data.checkedOn}
-        。体验摘记是个别游客的观点，不能代表实时客流。按个人信源偏好排序，分歧一并保留。
+        资料整理于 {data.checkedOn}。游客摘记不能代表实时客流。按你的信源偏好排序，保留不同意见。
       </p>
+      <EvidenceSummary place={p} />
       {current.map((r, i) => (
         <a key={r.url + i} className="evidence" href={r.url} target="_blank" rel="noreferrer">
           <div className="spread">
@@ -748,14 +763,22 @@ function Sources({ p }: { p: Place }) {
         <button className="secondary small" onClick={() => open('prefs', undefined, 'weights')}>
           调整信源偏好
         </button>
-        <button
-          className="secondary small"
-          disabled={waiting}
-          onClick={() => void send('想确认一下开放时间', { type: 'consult', id: p.id, topic: 'hours' })}
-        >
-          <Landmark />
-          咨询文旅
-        </button>
+        {!data.profile.blocked.includes(p.area) && !turn?.state.decline && (
+          <button
+            className="secondary small"
+            disabled={waiting}
+            onClick={() =>
+              void send('想问问当地文旅，' + p.name + '的' + TOPICS[topic], {
+                type: 'consult',
+                id: p.id,
+                topic
+              })
+            }
+          >
+            <Landmark />
+            咨询文旅 · {TOPICS[topic]}
+          </button>
+        )}
       </div>
       {data.info.webSearch && data.user && (
         <>
@@ -763,7 +786,7 @@ function Sources({ p }: { p: Place }) {
             <RefreshCw />
             {busy ? '正在查找…' : '用智谱搜索核对近期政府公告'}
           </button>
-          <small>只提交地区、去处名称和主题。按部署者配置计费。</small>
+          <small>只提交地区、去处名称和「{TOPICS[topic]}」。按部署者配置计费。</small>
         </>
       )}
       {error && (
@@ -802,6 +825,9 @@ function CheckPanel() {
     const patch: Partial<Trip> = { [k]: v }
     if (k === 'park' && v) patch.noParks = false
     if (k === 'noParks' && v) patch.park = false
+    if (v && ['walkOnly', 'fewChanges', 'directRail', 'noRail'].includes(k)) {
+      for (const key of ['walkOnly', 'fewChanges', 'directRail', 'noRail'] as const) patch[key] = key === k
+    }
     if (k === 'walkOnly' && v) patch.near = true
     if (k === 'rain' && v) {
       patch.outside = false

@@ -326,3 +326,47 @@ test('两个同机访客不可共用预览，关闭当前页地区可撤销未�
   await a.post('consent/discard', { city: 'haidian' })
   await a.post('consent', request, 409)
 })
+
+test('文旅预览按页面核销，改口后不可再发，迟到的放弃动作不会误伤新问题', async (t) => {
+  const { browser } = await rig(t)
+  const a = browser()
+  await a.register('问路人')
+  const text = '帮我问文旅局，紫竹院公园能不能带小狗，我从北邮过来'
+  const open = await a.chat(text)
+  const first = open.consent
+  assert.equal(first.validForMs, 300000)
+  assert.match(first.question, /宠物/)
+  assert.doesNotMatch(first.question, /北邮|能不能带小狗|我从/)
+  const sameAccountOtherTab = { 'X-Page': randomUUID() }
+  const optin = { token: first.token, approve: true }
+  await a.post('consent', optin, 409, sameAccountOtherTab)
+  const other = await a.post('chat', { text: '请文旅部门核对紫竹院公园停车场' }, 200, sameAccountOtherTab)
+  assert.match(other.consent.question, /停车/)
+  const refusal = await a.chat('别把问题转给文旅局', { state: open.state })
+  assert.equal(refusal.consent, undefined)
+  await a.post('consent', optin, 409)
+  const fresh = await a.chat(text)
+  await a.post('consent/discard', { token: first.token })
+  assert.ok((await a.post('consent', { token: fresh.consent.token, approve: true })).demo)
+  await a.post('preferences', { action: 'block', key: 'haidian' })
+  await a.post('preferences', { action: 'block', key: 'haidian' })
+  await a.post('consent', { token: other.consent.token, approve: true }, 409, sameAccountOtherTab)
+})
+
+test('同一账户不同标签的普通聊天不撤销另一页的待确认问题，退出则全部作废', async (t) => {
+  const { browser } = await rig(t)
+  const a = browser()
+  const login = { name: '同城旅人', password: randomUUID() }
+  await a.post('register', login)
+  const tab = { 'X-Page': randomUUID() }
+  const get = async () =>
+    (await a.post('chat', { text: '请问西城文旅局北海公园有行李寄存吗' }, 200, tab)).consent
+  const first = await get()
+  await a.chat('我好累')
+  const reply = await a.post('consent', { token: first.token, approve: true }, 200, tab)
+  assert.match(reply.answer, /寄存/)
+  const last = await get()
+  await a.post('logout')
+  await a.post('login', login)
+  await a.post('consent', { token: last.token, approve: true }, 409, tab)
+})

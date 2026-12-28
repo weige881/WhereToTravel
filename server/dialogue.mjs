@@ -1,3 +1,7 @@
+import { selectView } from './views.mjs'
+import { agencyTopics, relatedTopic, offerTopic } from './agency-text.mjs'
+import { reviewAnswer, sourceAnswer } from './reviews.mjs'
+import { directions } from './directions.mjs'
 import { replyIndex } from './tone.mjs'
 import { SPOTS, PLACES, ORIGINS, AREAS, distance, distanceText } from './catalog.mjs'
 import {
@@ -24,6 +28,7 @@ import {
   explain,
   transit,
   conflict,
+  canFitAnyVisit,
   pretty,
   clock
 } from './planner.mjs'
@@ -116,13 +121,28 @@ function applyChanges(previous, i, tool, text) {
       }
     }
   }
+  if (i.settled) return state
   if (i.memory.action === 'forget') {
     for (const k of i.memory.items)
       clear(t, has(GOALS, k) ? 'goals' : has(PARTIES, k) ? 'party' : has(PACES, k) ? 'pace' : k, k, state)
     return state
   }
   if (i.ask && i.ask !== 'rain' && i.ask !== 'hello') {
-    if (['transit', 'walkTime'].includes(i.ask) && patch.origin) t.origin = patch.origin
+    if (['transit', 'walkTime'].includes(i.ask) && patch.origin && !state.order.length)
+      t.origin = patch.origin
+    if (
+      i.ask === 'transit' &&
+      !state.order.length &&
+      typeof patch.noRail === 'boolean' &&
+      !patch.directRail &&
+      !patch.fewChanges
+    ) {
+      t.noRail = patch.noRail
+      if (t.noRail) {
+        delete t.fewChanges
+        delete t.directRail
+      }
+    }
     if (i.ask === 'weather' && patch.date) t.date = patch.date
     return state
   }
@@ -140,6 +160,14 @@ function applyChanges(previous, i, tool, text) {
     remove.push('outdoor')
     add.push('indoor')
   }
+  if (
+    patch.park === undefined &&
+    (add.includes('indoor') ||
+      patch.rain ||
+      i.positive.length ||
+      /(?:改成|换成|换个|改为)(?:小?河|街道|胡同|商场|展馆|美术馆|图书馆)/.test(text))
+  )
+    delete t.park
   if (add.includes('indoor') || patch.rain) {
     patch.outside = false
     t.avoid = t.avoid.filter((g) => g !== 'indoor')
@@ -159,7 +187,11 @@ function applyChanges(previous, i, tool, text) {
   }
   if (patch.short && !add.includes('walk')) t.goals = t.goals.filter((k) => k !== 'walk')
   if (patch.need && t.need !== patch.need) guesses.delete(t.need)
-  if (/不想坐|不坐|不要坐/.test(text)) {
+  if (
+    /(?:不想|不|不要)坐(?![一两几]?站|车|船|公交|地铁|高铁|飞机|出租|大巴|巴士|班车|[0-9一二三四五六七八九十]+号线)/.test(
+      text
+    )
+  ) {
     patch.short = false
     patch.need = patch.need === 'rest' ? 'move' : patch.need || 'move'
   }
@@ -179,32 +211,27 @@ function applyChanges(previous, i, tool, text) {
   )
   return state
 }
-function fact(p, q, t, others) {
+function fact(p, q, t, others, weights) {
   const from = t.origin && ORIGINS[t.origin]
   const distanceLine = from
     ? '从' + t.origin + '到这里直线' + distanceText(distance(from, p.coord)) + '。'
     : ''
-  const transitLine = from
-    ? '粗估单程留 ' + transit(from, p.coord, t).minutes + ' 分钟，实际以导航为准。'
-    : '告诉我你从哪一带来，就能估个大致路程。'
   const why = explain(p, t)
   const quote = p.sources.filter((s) => s.provider !== 'official')
   const reason = why.length ? '选' + p.name + '，主要考虑了' + why.join('、') + '。' : ''
-  if (q === 'walkTime')
-    return from
-      ? distanceLine +
-          (distance(from, p.coord) > 2 ? '走过去会有点远。' : '') +
-          '按直线距离粗估，步行先留 ' +
-          transit(from, p.coord, { ...t, walkOnly: true }).minutes +
-          ' 分钟。实际入口、绕路和过街会影响时间，请按导航核对。'
-      : '我还不知道从哪里出发，没法估步行时间。愿意的话，告诉我附近的地铁站就够了。'
-  if (p.id === 'shahe' && ['transit', 'map'].includes(q))
-    return distanceLine + p.how + (q === 'transit' ? transitLine : '图钉仅标出水库南岸的大致位置。')
+  if (p.id === 'shahe' && q === 'map') return distanceLine + p.how + '图钉仅标出水库南岸的大致位置。'
   if (q === 'map')
     return p.name + '在' + AREAS[p.area] + '，可以从「' + p.station + '」站一带找过去。我把位置标在地图上了。'
-  if (q === 'rest') return '这里可以把休息安排在入口附近，但我无法确认有没有空座、饮水点是否可用。' + p.risk
-  if (q === 'transit')
-    return distanceLine + '可以先查地铁「' + p.station + '」站，再按导航到' + p.name + '。' + transitLine
+  if (q === 'parking')
+    return '我没核实到' + p.name + '附近的停车位置、空位或收费。开车前可以先看管理方公布的停车场和落客点。'
+  if (q === 'pets')
+    return '我还没核实' + p.name + '的宠物通行规定。带它一起出发前，先确认哪些区域可以进入、是否需要牵引。'
+  if (q === 'storage')
+    return '我没查到' + p.name + '有可用寄存柜的确切信息。行李较大时，先和服务台核实尺寸限制及取件时间。'
+  if (q === 'charging') return '我没核实到' + p.name + '有可用的手机充电点。出发前可以先向服务台确认。'
+  if (q === 'event')
+    return '我没有' + p.name + '当天的活动和临时管控信息。出发前可以看管理方和交管部门的最新通知。'
+  if (q === 'rest') return '我无法确认' + p.name + '当天的空座、卫生间位置和饮水设施。' + p.risk
   if (q === 'hours')
     return (
       (p.tags.includes('mon') ? '周一先不排这里。' : '') +
@@ -229,8 +256,8 @@ function fact(p, q, t, others) {
       (p.cost ? '给' + p.name + '留出约 ' + p.cost + ' 元门票余量比较稳妥。' : '这段体验按不买门票来安排。') +
       '这是规划用的预留，餐饮、交通和另收费的项目要分开算。出发前可以再看当日公告。'
     )
-  if (q === 'sources')
-    return p.sources[0].note + (quote[0]?.note || '') + (quote[1]?.note || '') + '下面能逐条核对原文。'
+  if (q === 'sources') return sourceAnswer(p, weights)
+  if (q === 'reviews' || q === 'scores') return reviewAnswer(p, weights, q === 'scores')
   if (q === 'access')
     return (
       (p.tags.includes('stairs') ? '这里要上台阶，建议换一处。' : '我不能确认沿途全程无障碍。') +
@@ -263,9 +290,16 @@ function fact(p, q, t, others) {
 }
 
 function talkLine(s, text, cues) {
+  if (cues.pushed && cues.staying) return '刚才我说快了。先听你讲，不急着往出门上想。'
+  if (cues.staying) return '那就先不出门。想歇一会儿，或者只说说今天的事，都行。'
   if (cues.stop) return '好，先停在这儿。'
   if (cues.sleep) return '困了就先歇会儿。今天的安排可以等睡醒再说。'
+  if (cues.noQuestions) return '好，我先不问了。你不用解释。'
   if (cues.silence) return '好，安静待一会儿。'
+  if (cues.needsCare) return '一直顾着别人，也会想有人照顾你一下。现在不用忙着回应谁，先歇一会儿。'
+  if (cues.needsUnderstanding) return '想让人听懂，可能比听一句安慰更重要。我在听，不用一次把话说清楚。'
+  if (cues.speakGently)
+    return '那就听我说几句吧。今天有些事情没做完也没关系。这一会儿只留给自己，连回复都可以省了。'
   if (cues.intro && (cues.workload || cues.upset || cues.overloaded))
     return cues.intro + (cues.workload ? '今天先放下一小会儿也行。' : '你可以慢慢说，我在听。')
   if (cues.care) return '好，我在。不用急着想去哪，也不用特意找话说。'
@@ -305,7 +339,7 @@ function align(q, slot, t) {
   if (slot === 'pace') return /走|坐|动/.test(q) && /多|一会|慢/.test(q)
   return false
 }
-function setup({ state: incoming, profile = {}, text = '', action = {}, today }, tool) {
+function setup({ state: incoming, profile = {}, text = '', action = {}, today, minuteOfDay }, tool) {
   let before = cleanState(incoming)
   const type = typeof action.type === 'string' ? action.type : 'text'
   const statement = type === 'text' ? redact(text) : ''
@@ -319,7 +353,8 @@ function setup({ state: incoming, profile = {}, text = '', action = {}, today },
           intent: {}
         }).choices[ix]
   const raw = reference || statement
-  const i = localIntent(raw, before, today)
+  const i = localIntent(raw, before, today, minuteOfDay)
+  if (type === 'text' && i.patch.date && i.patch.date < today && !i.ask) i.patch.elapsed = 'date'
   if (reference) i.resolvedChoice = true
   else if (ix >= 0 && before.next !== 'origin') {
     i.editError = '刚才的选项里没有这一项。可以直接说你的想法，也可以先跳过。'
@@ -339,7 +374,8 @@ function setup({ state: incoming, profile = {}, text = '', action = {}, today },
   }
   if (type === 'choose' && selected) {
     i.positive = [selected]
-    i.skip = true
+    if (before.order.length) i.ask = 'map'
+    else i.skip = true
   }
   if (type === 'plan') {
     i.plan = true
@@ -362,11 +398,14 @@ function setup({ state: incoming, profile = {}, text = '', action = {}, today },
         'transit',
         'crowd',
         'hours',
+        'map',
         'cost',
         'why',
         'story',
         'how',
         'sources',
+        'reviews',
+        'scores',
         'access',
         'weather',
         'compare'
@@ -376,9 +415,32 @@ function setup({ state: incoming, profile = {}, text = '', action = {}, today },
     i.positive = [selected]
     i.consult = true
     i.ask = 'consult'
-    i.topic = pick(action.topic, ['event', 'hours', 'access', 'story', 'rest', 'cost', 'transit']) || 'hours'
+    i.topic = pick(action.topic, agencyTopics) || 'hours'
   }
   if (type === 'edit') i.edit = action.edit
+  if (
+    type === 'text' &&
+    before.pendingFact &&
+    i.positive.length &&
+    !i.ask &&
+    !i.plan &&
+    !i.decline &&
+    !i.switchPlace &&
+    !i.reject &&
+    !i.pause
+  ) {
+    i.ask = before.pendingFact
+    if (i.ask === 'consult') {
+      i.consult = true
+      i.topic = before.pendingTopic
+    }
+  }
+  if (i.cues.noPlan && i.cues.wantsPlace && !i.pause && type === 'text') {
+    i.plan = false
+    i.skip = true
+    if (before.order.length && !i.ask) i.inspect = true
+  }
+  if (i.decline && !i.ask && !i.plan && !/直接推荐|帮我选|给我推荐/.test(raw)) i.ask = 'decline'
   if (i.ask === 'thanks' && before.mode === 'listen') i.pause = true
   if (tool && !i.ask && !before.order.length && !i.plan && !i.positive.length) {
     // A tool may suggest listening, but must not cancel an explicit request for a place.
@@ -431,7 +493,8 @@ function setup({ state: incoming, profile = {}, text = '', action = {}, today },
   const listening =
     i.pause || (type === 'text' && base.mode === 'listen' && !i.resume && !i.plan && !i.positive.length)
   const s = listening ? cleanState(base) : applyChanges(base, i, tool, raw)
-  if (listening) i.memory = EMPTY
+  if (listening || i.settled || i.reject || i.inspect || i.ask === 'photo' || (i.ask && !i.memory.explicit))
+    i.memory = EMPTY
   s.turn++
   if (type === 'clear' && typeof action.key === 'string') {
     clear(s.trip, action.key, action.raw, s)
@@ -451,22 +514,66 @@ function setup({ state: incoming, profile = {}, text = '', action = {}, today },
     s.avoidIds = []
     i.skip = true
   }
-  if (i.pause) s.mode = 'listen'
+  if (i.pause || i.reject) s.mode = 'listen'
   else if (i.resume || i.positive.length || i.plan || type === 'set') s.mode = 'trip'
-  if (i.skip) s.noMore = true
+  if (i.skip && !i.settled && !listening) s.noMore = true
   s.strategy = s.strategy || chooseStrategy(profile.stats)
   const { trip: t, applied } = effective(s.trip, profile.confirmed, s.muted)
   if (i.excluded.length) s.avoidIds = unique([...s.avoidIds, ...i.excluded])
   if (i.switchPlace && s.focus) s.avoidIds = unique([...s.avoidIds, s.focus])
   if (i.positive.length) s.avoidIds = s.avoidIds.filter((id) => !i.positive.includes(id))
-  return { before, state: s, trip: t, intent: i, type, raw, applied, tool, profile }
+  return { before, state: s, trip: t, intent: i, type, raw, applied, tool, profile, minuteOfDay }
 }
+// Only describe a change here. Do not loosen a constraint until the user opts in.
+// Check that the exact suggested limit has a non-conflicting candidate.
+function travelAlternative(t, opts) {
+  if (!(t.origin && t.travelLimit) || t.travelLimit >= 90) return
+  const origin = ORIGINS[t.origin]
+  const trial = {
+    ...t,
+    travelLimit: Math.min(90, Math.max(t.walkOnly && !t.short ? 45 : 30, 3 * t.travelLimit))
+  }
+  const fits = ranked(trial, opts)
+    .filter(
+      (item) =>
+        !t.goals.some(
+          (k) =>
+            ['water', 'riverbank', 'lakeside', 'read', 'art', 'run', 'sit', 'green'].includes(k) &&
+            !item.matches.includes(k)
+        )
+    )
+    .map((item) => transit(origin, SPOTS.get(item.id).coord, t).minutes)
+  const min = Math.min(...fits)
+  if (!Number.isFinite(min) || min <= t.travelLimit || (t.walkOnly && min > (t.short ? 25 : 45))) return
+  const label = t.walkOnly ? '步行' : '单程'
+  return {
+    text:
+      '从' +
+      t.origin +
+      '出发，' +
+      label +
+      t.travelLimit +
+      ' 分钟内还没找到符合条件的去处。按现有资料粗估，合适的选择' +
+      label +
+      '至少要预留 ' +
+      min +
+      ' 分钟。先保留你原来的范围。',
+    choice: label + '放宽到 ' + min + ' 分钟'
+  }
+}
+
 function response(ctx, version) {
   const { state: s, trip: t, intent: i, type, raw: text, applied, tool, profile, before } = ctx
   const previous = before.next
   s.next = null
+  s.pendingFact = undefined
+  s.pendingTopic = undefined
+  if (i.decline) s.decline = true
+  if (i.consult) s.decline = false
   const selected = i.positive[0]
-  const focus = SPOTS.get(selected || s.focus || s.order[0] || s.recommendations[0])
+  const focus = SPOTS.get(
+    selected || (i.returnTrip && s.order.at(-1)) || s.focus || s.order[0] || s.recommendations[0]
+  )
   const emit = (kind, body, choices = [], extra = {}) => ({
     kind,
     body,
@@ -486,6 +593,39 @@ function response(ctx, version) {
       check: checklist(base.trip, before.next, before.guesses, base.applied, before.confirmedNeed)
     }
   }
+  if (i.ask === 'photo') {
+    const [pictureId, ...rest] = selectView(text, i, before)
+    s.fact = 'photo'
+    s.photoQueue = rest
+    if (!before.order.length || i.cues.staying || i.pause) {
+      s.mode = 'listen'
+      s.next = 'listen'
+    }
+    if (!pictureId)
+      return emit(
+        'pause',
+        i.nextPhoto ? '这组实景照片已经看完了。' : '这次没找到范围吻合的照片，先不拿别处的画面代替。'
+      )
+    const picture = SPOTS.get(pictureId)
+    s.focus = pictureId
+    s.city = picture.area
+    const caption = i.nextPhoto
+      ? '再看看这张。'
+      : i.pause || i.cues.staying
+        ? '好，就看看风景。今天不必出门。'
+        : '给你看一张北京的实景照片。'
+    return emit('photo', caption, [], { subject: pictureId })
+  }
+  if (i.ask === 'decline') return emit('answer', '好，这次不转给文旅。我们留在这里聊。')
+  if (i.settled)
+    return emit(
+      'pause',
+      /随便|不知道|都行|都可以|无所谓/.test(text)
+        ? '先留着这个选择，想去的时候再出发。'
+        : s.order.length
+          ? '好，就按这条路线来。'
+          : '好，就先留着这处。'
+    )
   if (i.reject) return emit('pause', '好，就先停在这儿。今天的时间是你的。')
   if (s.mode === 'listen') {
     s.next = 'listen'
@@ -533,6 +673,28 @@ function response(ctx, version) {
       focus ? ['看看开放安排'] : []
     )
 
+  if (i.patch.elapsed && !i.ask) {
+    const missedEnd = i.patch.elapsed === 'end'
+    const msg =
+      i.patch.elapsed === 'date'
+        ? '你说的 ' + t.date + ' 已经过了。'
+        : '现在是北京时间 ' +
+          clock(ctx.minuteOfDay) +
+          '，已经过了你定的' +
+          (missedEnd ? '结束时间 ' : '出发时间 ') +
+          clock(missedEnd ? t.end : t.start) +
+          '。'
+    if (before.order.length) return rollback(msg + '原来的行程先留着，换个出发时间就能重算。')
+    if (selected) {
+      s.focus = selected
+      s.city = SPOTS.get(selected).area
+    }
+    return emit('constraint', msg + '我先不排已经过去的时段。', [
+      ...(!missedEnd && ctx.minuteOfDay < 1260 ? ['现在就出发，排个行程'] : []),
+      t.start != null || t.end != null ? '改到明天同一时间，排个行程' : '改到明天，排个行程',
+      '先不出门'
+    ])
+  }
   const setPlan = (result, intro) => {
     if (!result.ok) {
       if (before.order.length) return rollback(result.error + ' 原来的行程还在。')
@@ -571,6 +733,7 @@ function response(ctx, version) {
     const alt = cleanTrip({
       ...base.trip,
       rain: true,
+      park: false,
       outside: false,
       goals: unique(['indoor', ...base.trip.goals.filter((g) => g !== 'outdoor')]),
       avoid: unique(['outdoor', ...base.trip.avoid.filter((g) => g !== 'indoor')])
@@ -603,6 +766,30 @@ function response(ctx, version) {
       check: checklist(base.trip, null, before.guesses, base.applied, before.confirmedNeed)
     }
   }
+  if (i.inspect) {
+    const pick = ranked(t, { ban: s.avoidIds, weights: profile.weights })[0]
+    const p = pick && SPOTS.get(pick.id)
+    const unchanged = effective(before.trip, profile.confirmed, before.muted)
+    return {
+      ...emit(
+        'answer',
+        p
+          ? '先看看' + p.name + '。' + p.tip + '原来的行程没改。'
+          : '没找到能兼顾这些条件的地方。原来的行程先留着。',
+        [],
+        p ? { subject: p.id, fact: 'map', previewOnly: true } : {}
+      ),
+      state: {
+        ...before,
+        turn: s.turn,
+        focus: p?.id || before.focus,
+        city: p?.area || before.city,
+        fact: 'map'
+      },
+      effective: unchanged.trip,
+      check: checklist(unchanged.trip, null, before.guesses, unchanged.applied, before.confirmedNeed)
+    }
+  }
   if (i.editError) return rollback(i.editError)
   if (i.edit && s.order.length && !i.ask)
     return setPlan(editDay(s.city, t, i.edit, s.order, s.changes), '已经按你的意思调整了。')
@@ -612,22 +799,8 @@ function response(ctx, version) {
     const others = unique([...i.positive, ...s.recommendations, ...s.order])
       .filter((id) => id !== focus.id)
       .map((id) => SPOTS.get(id))
-    let topic = i.topic
-    if (
-      i.consult &&
-      type === 'text' &&
-      before.fact &&
-      !/开放|预约|开馆|开门|关门|几点|活动|管控|入口|无障碍|故事|文化|设施|历史|椅子|卫生间|门票|票务|票价|收费|免费|地铁|公交|怎么去/.test(
-        text
-      )
-    )
-      topic =
-        pick(
-          { crowd: 'event', unknown: 'rest', walkTime: 'transit', map: 'transit' }[before.fact] ||
-            before.fact,
-          ['hours', 'story', 'access', 'event', 'rest', 'transit', 'cost']
-        ) || 'hours'
-    s.fact = i.ask
+    const topic = i.topic || (before.focus === focus.id && relatedTopic(before.fact)) || 'hours'
+    s.fact = i.consult ? topic : i.ask
     const consult = i.consult ? { city: focus.area, place: focus.id, topic } : null
     if (consult)
       return emit(
@@ -636,15 +809,28 @@ function response(ctx, version) {
         [],
         { consult, subject: focus.id }
       )
+    if (['transit', 'walkTime'].includes(i.ask)) {
+      const { body, rail, reverse } = directions(focus, t, i, text, s.noMore)
+      let choices = ['那里人多吗', '排个行程']
+      if (!t.origin && !i.patch.origin && !s.noMore) choices = ['北邮西土城校区', '西直门', '国贸']
+      else if (rail && !reverse)
+        choices = [...(rail.changes && !rail.fewer ? ['少换乘的方案'] : []), '怎么回去', '排个行程']
+      return emit('answer', body, choices, {
+        subject: focus.id,
+        fact: i.ask,
+        ...(rail ? { rail, reverse } : {})
+      })
+    }
     return emit(
       'answer',
-      fact(focus, i.ask, t, others),
-      ['怎么去', '那里人多吗', '排个行程'].filter(
+      fact(focus, i.ask, t, others, profile.weights) +
+        (i.ask === 'map' && s.order.length && !s.order.includes(focus.id) ? '先看看位置，原行程没变。' : ''),
+      (i.cues.noPlan ? [] : ['怎么去', '那里人多吗', '排个行程']).filter(
         (x) =>
           !{ transit: '怎么去', crowd: '那里人多吗' }[i.ask] ||
           x !== { transit: '怎么去', crowd: '那里人多吗' }[i.ask]
       ),
-      { subject: focus.id, fact: i.ask }
+      { subject: focus.id, fact: i.ask, helpTopic: offerTopic(focus, i.ask, profile.blocked, s.decline) }
     )
   }
   if (i.ask && i.ask !== 'rain' && i.ask !== 'hello' && !focus && !i.plan) {
@@ -655,6 +841,8 @@ function response(ctx, version) {
         ['下雨想在室内看展', '天气好想去河边'],
         { fact: 'weather' }
       )
+    s.pendingFact = i.ask
+    s.pendingTopic = i.topic
     return emit('answer', '你指的是哪一处？说个地方名就行，我可以先帮你核对。', [
       '紫竹院公园',
       '小月河',
@@ -670,6 +858,28 @@ function response(ctx, version) {
       type === 'restore' ? '接着上次的安排。' : '按现在的条件重新算了一遍。'
     )
   }
+  // Do not keep asking for scenery preferences when no place offers
+  // even its minimum visit inside the stated hours.
+  if (
+    (i.patch.start != null || i.patch.end != null || i.plan) &&
+    (t.start != null || t.end != null) &&
+    !canFitAnyVisit(t)
+  ) {
+    const msg =
+      t.start != null && t.end != null && t.end <= t.start
+        ? '这份行程按同一天计算，结束时间要在出发之后。'
+        : '这个时段没有找到能留够停留时间的去处。我不确定现场还开放，先不让你白跑。'
+    if (s.order.length) return rollback(msg + '先保留原来的安排。')
+    if (selected) {
+      s.focus = selected
+      s.city = SPOTS.get(selected).area
+    }
+    return emit(
+      'constraint',
+      msg,
+      t.end == null || t.end > 600 ? ['明天上午九点出发，排个行程', '先不出门'] : ['先不出门']
+    )
+  }
   const slot = chooseSlot(ctx, version || s.strategy)
   if (slot) {
     const q = question(slot, ctx)
@@ -680,13 +890,15 @@ function response(ctx, version) {
       tool?.reply && !/安排好|那就去|不去|坐下来吧/.test(tool.reply) ? tool.reply : i.cues.intro || q.ack
     return emit('ask', ack + '\n' + line, q.choices, { question: line, slot })
   }
-  if ((t.travelLimit || t.radius) && !t.origin && !s.order.length) {
+  if ((t.travelLimit || t.radius || t.directRail) && !t.origin && !s.order.length) {
     s.recommendations = []
     s.focus = null
     return emit(
       'constraint',
-      '没关系，不用说你在哪儿。我没法判断哪一处能在你说的范围内到达，就先不让你跑远了。',
-      ['先聊聊', '不考虑距离，看看别处']
+      t.directRail
+        ? '缺少出发地，暂时没法确认是否有地铁直达。可以只说一个地铁站，也可以稍后再看。'
+        : '没关系，不用说你在哪儿。我没法判断哪一处能在你说的范围内到达，就先不让你跑远了。',
+      t.directRail ? ['换乘也行', '先聊聊'] : ['先聊聊', '不考虑距离，看看别处']
     )
   }
   const opts = { ban: s.avoidIds, weights: profile.weights }
@@ -731,8 +943,10 @@ function response(ctx, version) {
   }
   if (!list.length) {
     const alt = s.avoidIds.length && ranked(t).length
-    const body =
-      t.near && t.origin && /沙河/.test(t.origin) && !alt
+    const alternative = !alt && !s.order.length && travelAlternative(t, opts)
+    const body = alternative
+      ? alternative.text
+      : t.near && t.origin && /沙河/.test(t.origin) && !alt
         ? '沙河水库南岸的观鸟公园还需要转乘，按你现在的要求，附近没有我能确认合适的地方。累了就先在身边找个能歇脚的角落吧。'
         : alt
           ? '合适的几处已经看过了。可以回头看看之前的选择，或者先休息。'
@@ -744,7 +958,16 @@ function response(ctx, version) {
                 ? '能避雨的几个馆，在这些条件下排不进去。先别冒雨跑过去。'
                 : t.start >= 1170 || t.end < 480
                   ? '这个时段我没有把握推荐合适的开放路线。可以留到明天白天。'
-                  : '目前这些地方没法同时满足刚才的条件。我先不替你放宽要求。'
+                  : t.travelLimit && t.origin
+                    ? '从' +
+                      t.origin +
+                      '出发，按' +
+                      (t.walkOnly ? '步行' : '单程') +
+                      t.travelLimit +
+                      ' 分钟来算，还没找到能兼顾你这些要求的去处。先不让你多跑。'
+                    : t.park
+                      ? '能查到的公园里，还没有同时满足这些条件的。我先不替你换成别的地方。'
+                      : '目前这些地方没法同时满足刚才的条件。我先不替你放宽要求。'
     if (s.order.length) return rollback(body + ' 原来的行程还在。')
     s.recommendations = []
     s.focus = null
@@ -752,11 +975,13 @@ function response(ctx, version) {
     return emit(
       'constraint',
       body,
-      alt
-        ? ['看看之前的选择', '只想聊聊']
-        : t.near
-          ? ['不考虑距离，看看别处', '先聊聊']
-          : ['明天下午去', '只想聊聊']
+      alternative
+        ? [alternative.choice, '先不出门']
+        : alt
+          ? ['看看之前的选择', '只想聊聊']
+          : t.near
+            ? ['不考虑距离，看看别处', '先聊聊']
+            : ['明天下午去', '只想聊聊']
     )
   }
   s.order = []
@@ -767,8 +992,19 @@ function response(ctx, version) {
   s.focus = p.id
   s.fact = undefined
   const dist = t.origin ? distance(ORIGINS[t.origin], p.coord) : null
-  const approach =
-    t.travelLimit && t.origin
+  const byTrain =
+    (t.directRail || t.fewChanges) && t.origin ? transit(ORIGINS[t.origin], p.coord, t).rail : null
+  const approach = byTrain
+    ? '从「' +
+      byTrain.from +
+      '」站上车，' +
+      (byTrain.changes
+        ? '换乘 ' + byTrain.changes + ' 次'
+        : '坐' + byTrain.segments[0].line + '直达「' + byTrain.to + '」站') +
+      '，全程粗估预留 ' +
+      byTrain.minutes +
+      ' 分钟。'
+    : t.travelLimit && t.origin
       ? '按' +
         (t.walkOnly ? '步行' : '单程') +
         '粗估先留 ' +
@@ -839,8 +1075,23 @@ function response(ctx, version) {
   const drink = /咖啡|奶茶|喝杯|喝茶|喝一杯/.test(text)
     ? '我能帮你选一带好走的街区，具体店铺有没有开门和空位，还得现场确认。'
     : ''
-  const body = (intro ? intro + '\n' : '') + suggestion + nearby + approach + how + caveat + drink
-  return emit('recommend', body, ['怎么去', '为什么适合我', '换个地方'], {
+  const light =
+    /有灯|有路灯|照明|天黑|黑漆漆|黑乎乎|怕黑/.test(text) &&
+    (t.start >= 1020 || t.goals.includes('nightlife'))
+      ? '我无法确认整段路的照明情况，出门前请再核对。'
+      : ''
+  const mismatch =
+    /没有人(?:的地方|打扰)|没人的地方|一个人也没有|不想(?:碰到|遇见|遇到)熟人|不要遇到熟人|绝对没人|保证没人/.test(
+      text
+    )
+      ? '我可以优先选清静的地方，但没法保证此刻没有其他人。'
+      : t.goals.includes('quiet') && !p.tags.includes('quiet')
+        ? '这里不一定清静，尤其要避开人多的时段。'
+        : ''
+  const body =
+    (intro ? intro + '\n' : '') + suggestion + nearby + approach + how + caveat + drink + mismatch + light
+  return emit('recommend', body, i.cues.noPlan ? [] : ['怎么去', '为什么适合我', '换个地方'], {
+    previewOnly: i.cues.noPlan || undefined,
     subject: p.id,
     matches: explain(p, t),
     leadOnly: short
@@ -848,6 +1099,16 @@ function response(ctx, version) {
 }
 export async function dialogue(input) {
   const { text = '', provider, ai, version } = input
+  // One Beijing clock snapshot across local parsing and optional model refinement.
+  // A fixed evaluation date has no invented "current" hour.
+  if (!input.today) {
+    const bj = new Date(Date.now() + 8 * 3600000)
+    input = {
+      ...input,
+      today: bj.toISOString().slice(0, 10),
+      minuteOfDay: bj.getUTCHours() * 60 + bj.getUTCMinutes()
+    }
+  }
   const first = setup(input, null)
   first.only = input.action?.only === true
   const initial = response(first, version)
@@ -858,8 +1119,11 @@ export async function dialogue(input) {
     !text.trim() ||
     first.type !== 'text' ||
     first.intent.resolvedChoice ||
+    first.intent.settled ||
+    first.intent.cues.needsListener ||
     first.intent.cues.withdrawn ||
     first.intent.editError ||
+    first.intent.patch.elapsed ||
     first.intent.memory.explicit ||
     first.intent.privacy ||
     (first.intent.ask && !['hello', 'rain'].includes(first.intent.ask)) ||

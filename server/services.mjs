@@ -51,12 +51,19 @@ export function createServices(config, store, fetcher = fetch) {
     votes = new Map()
   const testing = new Map()
   const consults = new Map()
+  const emptyMetrics = () => ({ total: 0, ...Object.fromEntries(Object.keys(TOPICS).map((key) => [key, 0])) })
   function metrics(uid) {
     const live = store.agency(uid).live
-    return (live && consults.get(live.rev)) || { total: 0, access: 0, event: 0, hours: 0, story: 0, rest: 0 }
+    return (live && consults.get(live.rev)) || emptyMetrics()
   }
-  function discard(who, city) {
-    for (const [k, val] of pending) if (val.who === who && (!city || city === val.city)) pending.delete(k)
+  function discard(who, city, onlyToken) {
+    // A new turn or navigation invalidates this page only. A profile
+    // block also invalidates previews in the account's other open pages.
+    for (const [k, val] of pending) {
+      if (onlyToken && onlyToken !== k) continue
+      if ((val.who === who || val.who.startsWith(who + '/')) && (!city || city === val.city))
+        pending.delete(k)
+    }
   }
   function purge() {
     const now = Date.now()
@@ -202,7 +209,16 @@ export function createServices(config, store, fetcher = fetch) {
     const place = findPlace(city, target.place) || city.places[0]
     const question = city.name + ' · ' + place.name + '，' + queries[topic]
     const grant = issue(pending, { who, city: city.id, rev: cfg.rev, place: place.id, topic })
-    return { token: grant, city: city.id, name: cfg.name, demo: cfg.demo, topic, question, tone: cfg.tone }
+    return {
+      token: grant,
+      validForMs: 300000,
+      city: city.id,
+      name: cfg.name,
+      demo: cfg.demo,
+      topic,
+      question,
+      tone: cfg.tone
+    }
   }
   async function approve(user, who, b) {
     const v = consume(pending, b.token, who)
@@ -220,7 +236,7 @@ export function createServices(config, store, fetcher = fetch) {
       result.answer =
         findPlace(city, v.place).sources[0].note + ' 这是本地资料摘要，完整出处可在「资料与口碑」核对。'
     if (!cfg.rev.startsWith('example-')) {
-      const stats = consults.get(cfg.rev) || { total: 0, access: 0, event: 0, hours: 0, story: 0, rest: 0 }
+      const stats = consults.get(cfg.rev) || emptyMetrics()
       stats.total++
       stats[v.topic] = (stats[v.topic] || 0) + 1
       consults.set(cfg.rev, stats)

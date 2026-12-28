@@ -150,7 +150,7 @@ export function createApp({
       const page = req.headers['x-page']
       const pageRef = typeof page === 'string' && /^[a-f0-9-]{36}$/i.test(page) ? page : ''
       // A page binds a consent preview, but never changes the server-side rate-limit identity.
-      const consentOwner = user ? who : who + '-' + digest(salt + pageRef)
+      const consentOwner = who + '/' + digest(salt + pageRef)
       const requireLogin = () => check(user, '登录后才可以保存和管理这些内容。', 401)
       const requireAgency = () => {
         if (!user || user.role === 'personal') notFound()
@@ -198,13 +198,13 @@ export function createApp({
         limit(ip + ':login', 12)
         const value = await store.authenticate(path.slice(5), b.name, b.password)
         if (user) store.logout(session)
-        services.discard(consentOwner)
+        services.discard(user ? who : consentOwner)
         res.setHeader('Set-Cookie', cookie(value))
         return ok(account(store.userFromToken(value)))
       }
       if (path === '/api/logout') {
         if (user) store.logout(session)
-        services.discard(consentOwner)
+        services.discard(user ? who : consentOwner)
         res.setHeader('Set-Cookie', cookie(''))
         return ok(account(null))
       }
@@ -220,6 +220,7 @@ export function createApp({
         const profile = issued(uid)
         const disabled = Array.isArray(b.disabled) ? b.disabled.filter((k) => BY_ID.has(k)) : []
         if (!uid) profile.blocked = disabled
+        services.discard(consentOwner)
         const data = await dialogue({ text, state: b.state, action, provider: b.provider, profile, ai })
         const mem = data.memory
         if (mem.items.length) {
@@ -256,7 +257,7 @@ export function createApp({
       }
       if (path === '/api/consent/discard') {
         check(!b.city || BY_ID.has(b.city))
-        services.discard(consentOwner, b.city)
+        services.discard(consentOwner, b.city, b.token)
         return ok({ ok: true })
       }
       if (path === '/api/weather') {
@@ -284,7 +285,7 @@ export function createApp({
       requireLogin()
       if (path === '/api/preferences') {
         const updated = store.prefs(uid, b)
-        if (b.action === 'block' && updated.blocked.includes(b.key)) services.discard(consentOwner, b.key)
+        if (b.action === 'block' && updated.blocked.includes(b.key)) services.discard(who, b.key)
         return ok(issued(uid))
       }
       if (path === '/api/trips/save') return ok(store.save(uid, b))

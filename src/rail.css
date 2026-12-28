@@ -1,0 +1,210 @@
+.rail-card {
+  width: min(100%, 490px);
+  margin: 15px 0 8px;
+  padding: 16px 19px 12px;
+  border: 1px solid #d6e8e3;
+  border-radius: 18px;
+  color: var(--ink);
+  background: linear-gradient(152deg, #f6fcfa 0%, #fff 60%);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.rail-card header,
+.rail-card header div,
+.rail-card .rail-walk,
+.rail-main,
+.rail-meta,
+.rail-sources div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.rail-card header {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding-bottom: 11px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--deep);
+}
+.rail-card header div {
+  font-size: 15px;
+}
+.rail-card svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.rail-card header span {
+  font-size: 12px;
+  color: #416a67;
+  font-variant-numeric: tabular-nums;
+}
+.rail-card p {
+  margin: 0;
+}
+.rail-card .rail-walk {
+  padding: 3px 0;
+  font-size: 12px;
+  color: #526f6b;
+}
+.rail-card ol {
+  list-style: none;
+  padding: 0;
+  margin: 5px 0;
+}
+.rail-card li {
+  position: relative;
+  padding: 6px 0 8px 24px;
+  margin: 0;
+}
+.rail-card li::before {
+  content: '';
+  position: absolute;
+  top: 13px;
+  bottom: 12px;
+  left: 6px;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--track);
+}
+.rail-card li::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 11px;
+  width: 12px;
+  height: 12px;
+  border: 3px solid var(--track);
+  background: #fff;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.rail-main {
+  font-size: 15px;
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.rail-main svg {
+  width: 14px;
+  color: #638780;
+}
+.rail-meta {
+  font-size: 12px;
+  color: #536e6a;
+  flex-wrap: wrap;
+  margin-top: 4px;
+  gap: 4px 9px;
+}
+.rail-meta b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.rail-meta details[open] {
+  flex-basis: 100%;
+}
+.rail-card summary,
+.plan-train > summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--deep);
+}
+.plan-train > summary {
+  min-height: 40px;
+  border-radius: 12px;
+}
+.plan-train > summary:hover {
+  background: var(--mint);
+}
+.plan-train > summary svg:last-child {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.rail-card summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 25px;
+}
+.rail-card summary:hover {
+  text-decoration: underline;
+}
+.plan-train > summary::-webkit-details-marker,
+.rail-card summary::-webkit-details-marker {
+  display: none;
+}
+.rail-card summary svg {
+  width: 14px;
+  height: 14px;
+}
+.plan-train[open] > summary svg:last-child,
+.rail-card details[open] > summary svg {
+  transform: rotate(180deg);
+}
+.rail-card details p {
+  font-size: 12px;
+  line-height: 1.8;
+  color: #536965;
+  margin: 5px 0;
+}
+.rail-card .rail-alert {
+  font-size: 12px;
+  color: #895c26;
+  padding-top: 3px;
+}
+.rail-sources {
+  margin-top: 9px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  font-size: 12px;
+}
+.rail-sources div {
+  flex-wrap: wrap;
+  gap: 5px 14px;
+}
+.rail-sources a {
+  color: var(--deep);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 25px;
+}
+.rail-sources a svg {
+  width: 12px;
+  height: 12px;
+}
+.rail-compact {
+  width: 100%;
+  border-radius: 13px;
+  padding: 11px 14px 8px;
+  margin: 0 0 12px;
+}
+.rail-compact header div,
+.rail-compact .rail-main {
+  font-size: 14px;
+}
+@media (max-width: 540px) {
+  .rail-card {
+    padding: 12px 13px 9px;
+    border-radius: 14px;
+  }
+  .rail-card header {
+    gap: 3px 10px;
+  }
+  .rail-card header div,
+  .rail-main {
+    font-size: 14px;
+  }
+  .rail-card li {
+    padding-left: 21px;
+  }
+  .rail-meta {
+    column-gap: 7px;
+  }
+  .rail-card summary {
+    min-height: 30px;
+  }
+  .rail-sources a {
+    min-height: 32px;
+  }
+}

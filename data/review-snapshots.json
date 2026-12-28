@@ -1,0 +1,497 @@
+{
+  "checked": "2026-12-28",
+  "rows": {
+    "bamboo": {
+      "scope": "紫竹院公园",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.7,
+          "count": 844,
+          "url": "https://www.trip.com/travel-guide/attraction/beijing/purple-bamboo-park-76636?curr=USD&locale=en-US&poiType=3&tagId=254015",
+          "vintage": "recent"
+        },
+        {
+          "provider": "advisor",
+          "score": 4.3,
+          "count": 111,
+          "url": "https://cn.tripadvisor.com/Attraction_Review-g294212-d548210-Reviews-Zizhuyuan_Gongyuan_Black_Bamboo_Park-Beijing.html",
+          "vintage": "earlier"
+        }
+      ]
+    },
+    "yuan": {
+      "scope": "圆明园全园",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.8,
+          "count": 28091,
+          "url": "https://www.trip.com/travel-guide/attraction/beijing/yuanmingyuan-park-76625?curr=THB&locale=en-XX",
+          "vintage": "recent"
+        },
+        {
+          "provider": "advisor",
+          "score": 4.2,
+          "count": 915,
+          "vintage": "recent",
+          "url": "https://www.tripadvisor.com/Attraction_Review-g294212-d311540-Reviews-Old_Summer_Palace_Yuanmingyuan-Beijing.html"
+        }
+      ]
+    },
+    "yuyuan": {
+      "scope": "玉渊潭公园",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.7,
+          "count": 1739,
+          "url": "https://www.trip.com/travel-guide/attraction/beijing/beijing-yuyuantan-park-84758",
+          "vintage": "recent"
+        },
+        {
+          "provider": "advisor",
+          "score": 4.2,
+          "count": 393,
+          "vintage": "earlier",
+          "url": "https://www.tripadvisor.com/Attraction_Review-g294212-d311610-Reviews-Yuyuantan_Park-Beijing.html"
+        }
+      ]
+    },
+    "beihai": {
+      "scope": "北海公园全园",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.8,
+          "count": 5329,
+          "url": "https://www.trip.com/travel-guide/attraction/beijing/beihai-park-75598/",
+          "vintage": "recent"
+        },
+        {
+          "provider": "advisor",
+          "score": 4.5,
+          "count": 2383,
+          "url": "https://www.tripadvisor.com/Attraction_Review-g294212-d311598-Reviews-Beihai_Park_Beihai_Gongyuan-Beijing.html",
+          "vintage": "earlier"
+        }
+      ]
+    },
+    "ditan": {
+      "scope": "地坛公园全园",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.8,
+          "count": 1259,
+          "url": "https://www.trip.com/travel-guide/attraction/beijing/ditan-park-76631?poiType=3",
+          "vintage": "recent"
+        },
+        {
+          "provider": "advisor",
+          "score": 4.1,
+          "count": 153,
+          "url": "https://www.tripadvisor.com/Attraction_Review-g294212-d1372938-Reviews-Ditan_Park-Beijing.html",
+          "vintage": "earlier"
+        }
+      ]
+    },
+    "imperial": {
+      "scope": "国子监街",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.8,
+          "count": 91,
+          "url": "https://www.trip.com/travel-guide/attraction/beijing/guozijian-street-15131522",
+          "vintage": "older"
+        }
+      ]
+    },
+    "jingshan": {
+      "scope": "景山公园全园",
+      "scores": [
+        {
+          "provider": "advisor",
+          "score": 4.5,
+          "count": 2972,
+          "url": "https://www.tripadvisor.com/Attraction_Review-g294212-d321028-Reviews-Jingshan_Park-Beijing.html",
+          "vintage": "older"
+        },
+        {
+          "provider": "trip",
+          "score": 4.6,
+          "count": 5994,
+          "url": "https://www.trip.com/travel-guide/attraction/beijing/jingshan-park-76610",
+          "vintage": "recent"
+        }
+      ]
+    },
+    "olympic": {
+      "scope": "奥林匹克森林公园全园",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.7,
+          "count": 162,
+          "url": "https://www.trip.com/travel-guide/attraction/beijing/olympic-forest-park-69342270/",
+          "vintage": "recent"
+        },
+        {
+          "provider": "advisor",
+          "score": 4.3,
+          "count": 253,
+          "vintage": "recent",
+          "url": "https://www.tripadvisor.com/Attraction_Review-g294212-d1412204-Reviews-Olympic_Forest_Park-Beijing.html"
+        }
+      ]
+    },
+    "chaoyang": {
+      "scope": "朝阳公园全园",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.7,
+          "count": 1162,
+          "url": "https://ae.trip.com/travel-guide/attraction/beijing/sun-park-90782",
+          "vintage": "recent"
+        },
+        {
+          "provider": "advisor",
+          "score": 4.2,
+          "count": 219,
+          "vintage": "earlier",
+          "url": "https://www.tripadvisor.com/Attraction_Review-g294212-d1438467-Reviews-Chaoyang_Park-Beijing.html"
+        }
+      ]
+    },
+    "zone": {
+      "scope": "798 艺术区",
+      "scores": [
+        {
+          "provider": "advisor",
+          "score": 4.3,
+          "count": 2401,
+          "url": "https://www.tripadvisor.com/Attraction_Review-g294212-d1793347-Reviews-798_Art_Zone-Beijing.html",
+          "vintage": "earlier"
+        },
+        {
+          "provider": "trip",
+          "score": 4.5,
+          "count": 1434,
+          "url": "https://www.trip.com/travel-guide/attraction/beijing/798-art-district-87890/?curr=USD&locale=en-US&rankingId=100700000002",
+          "vintage": "recent"
+        }
+      ]
+    },
+    "art": {
+      "scope": "中国美术馆",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.8,
+          "count": 673,
+          "url": "https://www.trip.com/travel-guide/attraction/beijing/national-art-museum-of-china-87218",
+          "vintage": "earlier"
+        }
+      ]
+    },
+    "cap": {
+      "scope": "首都博物馆",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.8,
+          "count": 1221,
+          "url": "https://us.trip.com/travel-guide/attraction/beijing/capital-museum-76603/",
+          "vintage": "earlier"
+        },
+        {
+          "provider": "advisor",
+          "score": 4.3,
+          "count": 387,
+          "vintage": "earlier",
+          "url": "https://www.tripadvisor.com/Attraction_Review-g294212-d605769-Reviews-Beijing_Capital_Museum-Beijing.html"
+        }
+      ]
+    },
+    "heaven": {
+      "scope": "天坛公园全园",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.7,
+          "count": 26732,
+          "url": "https://www.trip.com/travel-guide/attraction/beijing/temple-of-heaven-75599?locale=en-US",
+          "vintage": "recent"
+        },
+        {
+          "provider": "advisor",
+          "score": 4.5,
+          "count": 12257,
+          "url": "https://www.tripadvisor.com/Attraction_Review-g294212-d311534-Reviews-Temple_of_Heaven-Beijing.html",
+          "vintage": "older"
+        }
+      ]
+    },
+    "wudaoying": {
+      "scope": "五道营胡同",
+      "scores": [
+        {
+          "provider": "advisor",
+          "score": 4.2,
+          "count": 114,
+          "url": "https://www.tripadvisor.com/Attraction_Review-g294212-d4430004-Reviews-Wudaoying_Hutong-Beijing.html",
+          "vintage": "earlier"
+        },
+        {
+          "provider": "trip",
+          "score": 4.7,
+          "count": 359,
+          "url": "https://www.trip.com/travel-guide/attraction/beijing/wudaoying-hutong-10533253/",
+          "vintage": "recent"
+        }
+      ]
+    },
+    "ritan": {
+      "scope": "日坛公园",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.7,
+          "count": 597,
+          "url": "https://www.trip.com/travel-guide/attraction/beijing/ritan-park-90855/",
+          "vintage": "earlier"
+        },
+        {
+          "provider": "advisor",
+          "score": 4.4,
+          "count": 267,
+          "vintage": "earlier",
+          "url": "https://www.tripadvisor.com/Attraction_Review-g294212-d325808-Reviews-Ritan_Park_Ritan_Gongyuan-Beijing.html"
+        }
+      ]
+    },
+    "tuanjie": {
+      "scope": "团结湖公园",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.8,
+          "count": 468,
+          "url": "https://us.trip.com/travel-guide/attraction/beijing/tuanjiehu-park-92165/",
+          "vintage": "earlier"
+        },
+        {
+          "provider": "advisor",
+          "score": 4.3,
+          "count": 43,
+          "vintage": "recent",
+          "url": "https://www.tripadvisor.com/Attraction_Review-g294212-d592533-Reviews-Tuanjiehu_Park-Beijing.html"
+        }
+      ]
+    },
+    "natural": {
+      "scope": "国家自然博物馆",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.7,
+          "count": 2130,
+          "url": "https://www.trip.com/travel-guide/attraction/beijing/natural-history-museum-of-china-76620",
+          "vintage": "recent"
+        },
+        {
+          "provider": "advisor",
+          "score": 3.6,
+          "count": 94,
+          "vintage": "earlier",
+          "url": "https://www.tripadvisor.com/Attraction_Review-g294212-d562311-Reviews-Museum_of_Natural_History-Beijing.html"
+        }
+      ]
+    },
+    "shuang": {
+      "scope": "双秀公园",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.7,
+          "count": 267,
+          "url": "https://you.ctrip.com/sight/beijing1/107656.html",
+          "vintage": "recent"
+        }
+      ]
+    },
+    "rending": {
+      "scope": "人定湖公园",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.7,
+          "count": 288,
+          "url": "https://you.ctrip.com/sight/beijing1/107705.html",
+          "vintage": "recent"
+        }
+      ]
+    },
+    "luxun": {
+      "scope": "鲁迅故居",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.8,
+          "count": 6,
+          "url": "https://my.trip.com/travel-guide/attraction/beijing/lu-xun-s-former-residence-145589541",
+          "vintage": "recent"
+        }
+      ]
+    },
+    "lake": {
+      "scope": "颐和园全园",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.7,
+          "count": 52718,
+          "url": "https://www.trip.com/travel-guide/attraction/beijing/summer-palace-75597?poiType=3&scene=DISTRICT",
+          "vintage": "recent"
+        },
+        {
+          "provider": "advisor",
+          "score": 4.5,
+          "count": 15162,
+          "vintage": "recent",
+          "url": "https://www.tripadvisor.com/Attraction_Review-g294212-d311538-Reviews-Summer_Palace-Beijing.html"
+        }
+      ]
+    },
+    "xi": {
+      "scope": "什刹海景区整体",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.7,
+          "count": 3076,
+          "url": "https://us.trip.com/travel-guide/attraction/beijing/shichahai-scenic-area-100947",
+          "vintage": "recent"
+        },
+        {
+          "provider": "advisor",
+          "score": 4.4,
+          "count": 125,
+          "vintage": "recent",
+          "url": "https://www.tripadvisor.com/Attraction_Review-g294212-d1979754-Reviews-Shichahai_Scenic_Resort-Beijing.html"
+        }
+      ]
+    },
+    "hdpark": {
+      "scope": "海淀公园",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.7,
+          "count": 253,
+          "url": "https://www.trip.com/travel-guide/attraction/beijing/haidian-park-90803?poiType=3",
+          "vintage": "recent"
+        },
+        {
+          "provider": "advisor",
+          "score": 4.3,
+          "count": 36,
+          "vintage": "recent",
+          "url": "https://www.tripadvisor.com/Attraction_Review-g294212-d1793435-Reviews-Haidian_Park-Beijing.html"
+        }
+      ]
+    },
+    "library": {
+      "scope": "国家图书馆全馆",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.6,
+          "count": 540,
+          "url": "https://www.trip.com/travel-guide/attraction/beijing/national-library-of-china-90876?curr=USD&locale=zh-HK",
+          "vintage": "earlier"
+        },
+        {
+          "provider": "advisor",
+          "score": 4.5,
+          "count": 29,
+          "vintage": "earlier",
+          "url": "https://www.tripadvisor.com/Attraction_Review-g294212-d3672844-Reviews-or10-National_Library_of_China-Beijing.html"
+        }
+      ]
+    },
+    "architecture": {
+      "scope": "北京古代建筑博物馆",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.7,
+          "count": 227,
+          "url": "https://www.trip.com/travel-guide/attraction/beijing/beijing-ancient-architecture-museum-13822452/",
+          "vintage": "recent"
+        }
+      ]
+    },
+    "stone": {
+      "scope": "北京石刻艺术博物馆",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.5,
+          "count": 150,
+          "url": "https://www.trip.com/travel-guide/attraction/beijing/the-beijing-stone-carving-art-museum-15150721?poiType=3",
+          "vintage": "recent"
+        }
+      ]
+    },
+    "tao": {
+      "scope": "陶然亭公园",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.7,
+          "count": 1303,
+          "url": "https://www.trip.com/travel-guide/attraction/beijing/taoranting-park-76633/",
+          "vintage": "recent"
+        }
+      ]
+    },
+    "wall": {
+      "scope": "皇城根遗址公园全园",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.7,
+          "count": 174,
+          "url": "https://www.trip.com/travel-guide/attraction/beijing/huangchenggen-relics-park-90748/",
+          "vintage": "earlier"
+        }
+      ]
+    },
+    "yang": {
+      "scope": "杨梅竹斜街",
+      "scores": [
+        {
+          "provider": "trip",
+          "score": 4.9,
+          "count": 70,
+          "url": "https://you.ctrip.com/sight/beijing1/1726768.html",
+          "vintage": "recent"
+        }
+      ]
+    }
+  },
+  "unavailable": {
+    "moon": "游客资料涉及元大都全园或其他河段。没有把整座公园的分数套到蓟门桥这段水边。",
+    "canal": "部分资料来自相邻的紫竹院公园，不能据此给南长河步道打分。",
+    "west": "什刹海景区的评价混合了不同水岸的体验，没有单独给西海这段路打分。",
+    "gulou": "钟鼓楼景点和楼下广场的体验不同，登楼项目的评分不适用于广场。",
+    "qian": "鲜鱼口和整个前门大街的范围不同，暂未收录这条街单独的评分。",
+    "river": "水岸页面混合了游船和沿岸散步的体验，没有把游船项目的评分套到燕莎桥步道。",
+    "shahe": "现有口碑涉及整个水库，不能代表南岸观鸟公园的设施和人流。",
+    "haitang": "现有页面没有可核对的分数和点评总量，暂不展示海棠花溪的评分。",
+    "forest": "奥北和东小口是不同公园。周边游记只供参考，暂未收录东小口的独立评分。"
+  }
+}

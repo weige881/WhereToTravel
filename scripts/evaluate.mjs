@@ -87,7 +87,11 @@ async function run(version, set) {
 }
 const all = []
 for (const v of Object.keys(VERSIONS)) all.push(await run(v, personas))
-const finals = all.filter((x) => ['scenes', 'gentle'].includes(x.summary.version))
+// Keep every score visible. Screen on observed pressure across all personas,
+// not on the names of the two versions that happened to pass last time.
+const finals = all.filter((x) => x.rows.every((r) => !r.excess && !r.duplicate && !r.multi))
+if (!finals.length) throw Error('没有问法通过低压力检查')
+const eligible = finals.map((x) => x.summary.version)
 const winner = finals.sort((a, b) => b.summary.total - a.summary.total)[0].summary.version
 const check = await run(DEFAULT_POLICY, holdout)
 const costs = sensitivity(all, DEFAULT_POLICY)
@@ -97,6 +101,7 @@ const report = {
   date: '2026-12-28',
   selected: DEFAULT_POLICY,
   winner,
+  eligible,
   variants: all,
   check
 }
@@ -111,6 +116,7 @@ const compact = {
     .rows.filter((r) => !r.fit)
     .map((r) => ({ id: r.id, result: r.result, ideal: r.ideal, missed: r.missed })),
   winner,
+  eligible,
   selected: DEFAULT_POLICY,
   scores: all.map((v) => v.summary),
   holdout: check.summary,

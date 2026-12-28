@@ -62,6 +62,8 @@ import {
 } from './model'
 import { Bird, Composer, Fav } from './pages'
 import { JourneyMap } from './map'
+import { VisitorScores } from './proof'
+import { RailCard } from './rail'
 
 function MetaLine({ v }: { v: Turn }) {
   const { data, open } = useApp()
@@ -87,6 +89,12 @@ function MetaLine({ v }: { v: Turn }) {
 export function ConsultCard({ v, latest }: { v: Turn; latest: boolean }) {
   const { data, blocked, open, confirm, mute, busy, send } = useApp()
   const c = v.consent!
+  const [ended, setEnded] = useState(false)
+  useEffect(() => {
+    if (!latest || c.disabled || v.reply || !c.validUntil) return
+    const timer = window.setTimeout(() => setEnded(true), Math.max(0, c.validUntil - Date.now()))
+    return () => window.clearTimeout(timer)
+  }, [latest, c.validUntil, c.disabled, v.reply])
   if (v.reply?.cancelled)
     return <div className="note-plain">{v.reply.answer || '没有发送。你可以继续和小遇聊。'}</div>
   if (v.reply)
@@ -117,6 +125,22 @@ export function ConsultCard({ v, latest }: { v: Turn; latest: boolean }) {
         <button className="link" onClick={() => open('prefs', undefined, 'areas')}>
           管理地区 <ArrowRight size={14} />
         </button>
+      </div>
+    )
+  if (ended || (c.validUntil ?? 0) <= Date.now())
+    return (
+      <div className="note-plain">
+        没有发送。当次确认已结束。
+        {v.subject && (
+          <button
+            className="link"
+            onClick={() =>
+              void send('重新核对要问的问题', { type: 'consult', id: v.subject, topic: c.topic })
+            }
+          >
+            重新预览
+          </button>
+        )}
       </div>
     )
   return (
@@ -251,7 +275,32 @@ function Message({ v, latest }: { v: Turn; latest: boolean }) {
           <MetaLine v={v} />
           <p className="said">{v.body}</p>
           {v.meta?.reason && <div className="note-plain">{v.meta.reason}</div>}
-          {isRec && <RecommendCard p={p} v={v} live={latest} />}
+          {isRec && <RecommendCard p={p} v={v} live={latest && !v.previewOnly} />}
+          {p && v.kind === 'photo' && (
+            <figure className="quiet-photo">
+              <div>
+                <img src={picture(p.id)} alt={p.view} />
+                <span>{p.view}</span>
+              </div>
+              <figcaption>
+                <a href={p.photo.source} target="_blank" rel="noreferrer noopener">
+                  {p.photo.artist || 'Wikimedia Commons'}
+                  <ArrowUpRight size={13} />
+                </a>
+                <span>
+                  {p.photo.terms ? (
+                    <a href={p.photo.terms} target="_blank" rel="noreferrer noopener">
+                      {p.photo.license}
+                    </a>
+                  ) : (
+                    p.photo.license
+                  )}{' '}
+                  · 非实时
+                </span>
+              </figcaption>
+            </figure>
+          )}
+          {v.rail && <RailCard rail={v.rail} reverse={v.reverse} />}
           {v.consent && <ConsultCard v={v} latest={latest} />}
           {v.plan && (
             <div className="route-mini">
@@ -286,6 +335,7 @@ function Message({ v, latest }: { v: Turn; latest: boolean }) {
               )}
             </div>
           )}
+          {p && (v.fact === 'scores' || v.fact === 'reviews') && <VisitorScores place={p} inline />}
           {latest && v.fact && p && (
             <div className="inline-fact">
               {v.fact === 'weather' ? (
@@ -299,16 +349,14 @@ function Message({ v, latest }: { v: Turn; latest: boolean }) {
                   查看出处
                 </button>
               )}
-              {['hours', 'access', 'unknown', 'crowd', 'story', 'rest', 'cost', 'transit'].includes(
-                v.fact
-              ) && (
+              {v.helpTopic && !data.profile.blocked.includes(p.area) && (
                 <button
                   className="soft small"
                   onClick={() =>
-                    void send('想问问当地文旅', {
+                    void send('想问问当地文旅，' + p.name + '的' + TOPICS[v.helpTopic!], {
                       type: 'consult',
                       id: p.id,
-                      topic: v.fact === 'crowd' ? 'event' : v.fact === 'unknown' ? 'rest' : v.fact
+                      topic: v.helpTopic
                     })
                   }
                 >
@@ -458,6 +506,21 @@ export function StopList({ plan }: { plan: Plan }) {
       </p>
       <div className="timeline">
         {plan.rows.map((r, key) => {
+          if (r.kind === 'transfer' && r.rail)
+            return (
+              <details className="plan-train" key={key + '-' + r.rail.from + '-' + r.rail.to}>
+                <summary className="ride">
+                  <span>{fmt(r.start)}</span>
+                  <TrainFront />
+                  <small>
+                    {r.label.startsWith('回到') ? '返程 · ' : ''}
+                    {r.mode}约 {r.minutes} 分钟 · {r.rail.changes ? '换乘 ' + r.rail.changes + ' 次' : '直达'}
+                  </small>
+                  <ChevronDown />
+                </summary>
+                <RailCard rail={r.rail} reverse={r.label.startsWith('回到')} compact />
+              </details>
+            )
           if (r.kind !== 'stop')
             return (
               <div className="ride" key={key}>
@@ -647,32 +710,42 @@ export function PlaceSummary({ p }: { p: Place }) {
           天气
         </button>
       </div>
-      <div className="agency-entry">
-        <div className="spread">
-          <b>
-            <Landmark />
-            {data.areas[p.area]}文旅咨询
-          </b>
-          <small>每次询问前确认</small>
-        </div>
-        <div className="actions">
-          {Object.entries(TOPICS).map(([k, label]) => (
-            <button
-              disabled={waiting}
-              key={k}
-              onClick={() =>
-                void send('问问' + data.areas[p.area] + '文旅，' + p.name + '的' + label, {
-                  type: 'consult',
-                  id: p.id,
-                  topic: k
-                })
-              }
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
+      {data.profile.blocked.includes(p.area) ? (
+        <button className="link agency-disabled" onClick={() => open('prefs', undefined, 'areas')}>
+          <Landmark size={16} />
+          {data.areas[p.area]}文旅转接已关闭 · 管理
+        </button>
+      ) : (
+        <details className="agency-entry" key={p.id}>
+          <summary className="spread">
+            <b>
+              <Landmark />
+              {data.areas[p.area]}文旅咨询
+            </b>
+            <span>
+              <small>每次询问前确认</small>
+              <ChevronDown size={16} />
+            </span>
+          </summary>
+          <div className="actions">
+            {Object.entries(TOPICS).map(([k, label]) => (
+              <button
+                disabled={waiting}
+                key={k}
+                onClick={() =>
+                  void send('问问' + data.areas[p.area] + '文旅，' + p.name + '的' + label, {
+                    type: 'consult',
+                    id: p.id,
+                    topic: k
+                  })
+                }
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </details>
+      )}
       {isOther && (
         <button
           className="primary small"
@@ -686,10 +759,11 @@ export function PlaceSummary({ p }: { p: Place }) {
   )
 }
 export function TripBoard({ big = false, showList = false }: { big?: boolean; showList?: boolean }) {
-  const { turn, plan, selected, select, city, open, spot } = useApp()
+  const { turn, plan, selected, select, city, open, spot, send, waiting } = useApp()
   const ids = plan?.order || turn?.state.recommendations || []
   const id = selected || turn?.state.focus || ids[0]
   const target = id && spot(id)
+  const peeking = !!plan && id && !ids.includes(id)
   const firstView = !!target && turn?.state.mode !== 'listen'
   const tab = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -747,6 +821,37 @@ export function TripBoard({ big = false, showList = false }: { big?: boolean; sh
         )}
       </div>
       <div className="board-content" ref={tab}>
+        {peeking && (
+          <section className="trip-peek" aria-label="临时查看">
+            <button className="peek-place" onClick={() => open('spot', id)}>
+              <img src={picture(id)} alt="" />
+              <span>
+                <b>
+                  {target.name}
+                  <ChevronRight size={15} />
+                </b>
+                <small>临时查看 · 尚未加入行程</small>
+              </span>
+            </button>
+            <div className="actions">
+              <button type="button" className="secondary small" onClick={() => locate(ids[0])}>
+                <Undo2 />
+                回到路线
+              </button>
+              <button
+                type="button"
+                className="primary small"
+                disabled={waiting}
+                onClick={() =>
+                  void send('把' + target.name + '加进行程', { type: 'edit', edit: { type: 'append', id } })
+                }
+              >
+                <Plus />
+                加入行程
+              </button>
+            </div>
+          </section>
+        )}
         {plan ? <StopList plan={plan} /> : <PlaceSummary p={target} />}
       </div>
     </div>
@@ -754,7 +859,8 @@ export function TripBoard({ big = false, showList = false }: { big?: boolean; sh
 }
 
 export function Conversation() {
-  const { turns, turn, pending, waiting, open, plan, undo, begin, go, data, provider, spot } = useApp()
+  const { turns, turn, pending, waiting, open, plan, undo, begin, go, data, provider, spot, selected } =
+    useApp()
   const stream = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const el = stream.current
@@ -836,9 +942,11 @@ export function Conversation() {
           {hasSpot && (
             <button className="mobile-board" onClick={() => open('map')}>
               <Map size={16} />
-              {plan
-                ? '查看 ' + plan.order.length + ' 站行程与地图'
-                : spot(turn!.state.focus!).name + ' · 看地图与文旅咨询'}
+              {plan && selected && !plan.order.includes(selected)
+                ? '临时查看 · ' + titleOf(spot(selected)) + '与原路线'
+                : plan
+                  ? '查看 ' + plan.order.length + ' 站行程与地图'
+                  : spot(selected || turn!.state.focus!).name + ' · 看地图与文旅咨询'}
               <ChevronRight size={15} />
             </button>
           )}

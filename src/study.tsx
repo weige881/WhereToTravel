@@ -10,6 +10,8 @@ import {
 } from 'lucide-react'
 import phrasing from '../data/language.json'
 import sim from '../data/experiment.json'
+import previousTurns from '../reports/strategy/continuity-2.1.json'
+import latestTurns from '../reports/strategy/continuity.json'
 import pilot from '../reports/strategy/bupt-pilot.json'
 import refine from '../reports/strategy/bupt-refine.json'
 import final from '../reports/strategy/bupt-final.json'
@@ -42,6 +44,7 @@ function CostExplorer() {
     .map((v, i) => ({ name: v.name, id: v.version, value: row.scores[i] }))
     .sort((x, y) => y.value - x.value)
   const best = sorted.filter((v) => v.value === sorted[0].value)
+  const lead = sim.scores.find((s) => s.version === best[0].id)!
   return (
     <details className="cost-explorer">
       <summary>如果不介意多问几句，哪种策略会赢？</summary>
@@ -83,6 +86,12 @@ function CostExplorer() {
           {best.map((v) => v.name).join('、')}　{sorted[0].value.toFixed(2)} 分
         </b>
       </p>
+      {!sim.eligible.includes(lead.version) && (
+        <p className="weight-context">
+          「{lead.name}」在 {lead.excess}{' '}
+          组中超过了角色愿意回答的次数。即使在这个倍率下总分领先，也未通过低压力筛选。
+        </p>
+      )}
       <ol>
         {sorted.map((v) => (
           <li key={v.id} className={v.value === sorted[0].value ? 'first' : ''}>
@@ -132,7 +141,7 @@ function Table() {
                 <span>
                   {v.hit}/{v.count}
                 </span>
-                <b>{v.total}</b>
+                <b>{v.total.toFixed(2)}</b>
               </div>
             ))}
         </section>
@@ -140,8 +149,9 @@ function Table() {
       <div className="inset">
         <h4>为什么先用「{label(sim.selected)}」</h4>
         <p>
-          先分辨用户是想恢复体力、换个心情，还是想有人陪。两种入围方式分别问了 {top.questions} 次和{' '}
-          {rival.questions} 次，综合分相差 {Math.abs(top.total - rival.total).toFixed(2)}{' '}
+          先检查有没有超过用户愿意回答的次数、重复提问或一口气问几件事。通过这三项的有
+          {sim.eligible.map((id) => '「' + label(id) + '」').join('、')}。 两种入围方式分别问了{' '}
+          {top.questions} 次和 {rival.questions} 次，综合分相差 {Math.abs(top.total - rival.total).toFixed(2)}{' '}
           分。差距很小，所以保留另一种让个人评分继续检验。
         </p>
         <p>
@@ -158,9 +168,15 @@ function Table() {
           </p>
           {sim.nonHits.map((r) => (
             <p key={r.id}>
-              <b>{r.id}</b>　实际选了{r.result ? spot(r.result)?.name : '其他方案'}，预设去处是
+              <b>{r.id}</b>　{r.result ? '实际选了' + spot(r.result)?.name : '未给出合适去处'}，预设去处是
               {r.ideal.map((k) => spot(k)?.name || k).join('、')}。
-              {r.missed.length ? '有期望的环境特征没被问出来。' : '环境标签全部符合。'}
+              {r.id === 'A17'
+                ? '明确想带爸妈去公园。双秀公园符合需求，但没写进原名单，仍按未命中计。'
+                : !r.result
+                  ? '未找到满足要求的方案。'
+                  : r.missed.length
+                    ? '有期望的环境特征没被问出来。'
+                    : '环境标签全部符合。'}
             </p>
           ))}
         </details>
@@ -387,6 +403,54 @@ function Replay({ rows, add }: { rows: BlindRow[]; add: (r: BlindRow[]) => void 
     </div>
   )
 }
+function ContinuityReview() {
+  const [id, setId] = useState('C03')
+  const row = latestTurns.rows.find((x) => x.id === id)!
+  const before = previousTurns.rows.find((x) => x.id === id)!
+  const groups = [...new Set(latestTurns.rows.map((x) => x.group))]
+  return (
+    <details className="continuity-review">
+      <summary>
+        再看 {latestTurns.count} 组多轮对话 · {previousTurns.passed} → {latestTurns.passed} 组通过
+      </summary>
+      <p>
+        这批情境专门复查倾听、把选择交给小遇、接受推荐和临时改口。每轮沿用上一轮的条件，只比较本地模式下的最后回应和对应状态。
+      </p>
+      <label>
+        选择一组对话
+        <select aria-label="多轮对话用例" value={id} onChange={(e) => setId(e.target.value)}>
+          {groups.map((group) => (
+            <optgroup label={group} key={group}>
+              {latestTurns.rows
+                .filter((x) => x.group === group)
+                .map((x) => (
+                  <option value={x.id} key={x.id}>
+                    {x.id} · {x.lines.at(-1)}
+                  </option>
+                ))}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+      <div className="language-example" key={row.id}>
+        <span className="tag">{row.group}</span>
+        <b>{row.goals.join(' · ')}</b>
+        <p className="user-chain">{row.lines.join(' → ')}</p>
+        <div className="twins">
+          <div>
+            <small>2.1 · {before.misses.length ? '未通过' : '通过'}</small>
+            <p>{before.body}</p>
+          </div>
+          <div>
+            <small>当前 · {row.misses.length ? '未通过' : '通过'}</small>
+            <p>{row.body}</p>
+          </div>
+        </div>
+      </div>
+      <p>这些是发现问题后固定的合成回归题，单独统计，不并入前面的策略筛选，也不代表真实用户评分。</p>
+    </details>
+  )
+}
 function Language() {
   const [which, pick] = useState(0)
   const item = phrasing.groups[which]
@@ -440,6 +504,7 @@ function Language() {
           </div>
         ))}
       </section>
+      <ContinuityReview />
       <div className="inset">
         <b>这些数字能说明什么？</b>
         <p>

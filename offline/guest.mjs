@@ -60,11 +60,12 @@ export async function api(path, b = {}) {
       profile
     }
   if (path === 'chat') {
+    pending.clear()
     const data = await dialogue({
       text: b.text,
       state: b.state,
       action: b.action,
-      profile,
+      profile: { ...profile, blocked: b.disabled || [] },
       provider: 'local'
     })
     if (data.memory.explicit && data.memory.items.length)
@@ -76,6 +77,7 @@ export async function api(path, b = {}) {
         const token = crypto.randomUUID()
         const c = {
           token,
+          validForMs: 300000,
           city,
           topic,
           place,
@@ -90,7 +92,8 @@ export async function api(path, b = {}) {
     return data
   }
   if (path === 'consent/discard') {
-    for (const [k, c] of pending) if (!b.city || b.city === c.city) pending.delete(k)
+    for (const [k, c] of pending)
+      if ((!b.token || b.token === k) && (!b.city || b.city === c.city)) pending.delete(k)
     return { ok: true }
   }
   if (path === 'consent') {

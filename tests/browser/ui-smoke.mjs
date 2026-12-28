@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module'
+import { testJourneys } from './journeys.mjs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import assert from 'node:assert/strict'
@@ -354,9 +355,10 @@ try {
     const best = d.locator('.cost-result')
     await best.getByText(/情境二选一.*89.57/).waitFor()
     await btn(d, '只看结果').click()
-    await best.getByText(/先给画面.*98.33/).waitFor()
+    await best.getByText(/先给画面.*96.67/).waitFor()
     await btn(d, '扣分减半').click()
-    await best.getByText(/先给画面.*92.07/).waitFor()
+    await best.getByText(/先听感受.*91.08/).waitFor()
+    assert.match(await d.locator('.weight-context').innerText(), /2 组中超过/)
     const slider = d.getByRole('slider', { name: /提问扣分/ })
     await slider.press('ArrowRight')
     assert.equal(await slider.inputValue(), '55')
@@ -367,11 +369,12 @@ try {
   }
   const is = (k) => process.argv.includes(k),
     all = is('all')
+  if (all || is('journey')) await testJourneys({ page, btn, send, shot, check, standalone })
   if (all || is('research')) await research()
   if (all || is('account')) await account()
   if (all || is('fallback')) await fallback()
   if (all || is('widths')) await smallScreens()
-  if (all || (!is('account') && !is('fallback') && !is('widths'))) {
+  if (all || (!is('journey') && !is('account') && !is('fallback') && !is('widths'))) {
     const desktop = await page(1440, 944)
     await shot(desktop, 'bj-hero')
     await check(desktop, 'desktop')
@@ -398,6 +401,7 @@ try {
       await shot(d, 'bj-refs')
       await capture(d, '.sheet-sources', 'bj-refs-detail')
       await btn(d, '关闭').click()
+      await d.locator('.agency-entry summary').click()
       await btn(d, '开放与临时闭馆').click()
       await d.locator('.agency-card').waitFor()
       await shot(d, 'bj-consent')
@@ -439,6 +443,12 @@ try {
       await shot(d, 'bj-language')
       await d.getByRole('button', { name: /约束与反转/ }).click()
       await d.getByText(/没有.??更合适|近处确实/).waitFor()
+      await d.locator('.continuity-review summary').click()
+      const probe = d.locator('.continuity-review')
+      await probe.getByText(/想让人听懂/).waitFor()
+      await probe.getByLabel('多轮对话用例').selectOption('C06')
+      await probe.getByText(/一直顾着别人/).waitFor()
+      await capture(d, '.continuity-review', 'bj-continuity')
       await check(d, 'language')
       await btn(d, '关闭').click()
       console.log('core flows completed')

@@ -51,3 +51,19 @@ test('成本试算重跑逐题评分，标准倍率复现原榜单，零倍率�
   assert.equal(processScore({ n: 5, excess: 5, duplicate: 2, multi: 1 }, 2), 0)
   assert.throws(() => processScore({ n: 1 }, -1))
 })
+
+test('入围必须由实际压力判据决定，七种问法同题，不按名称指定赢家', () => {
+  const eligible = sim.variants.filter((v) => v.rows.every((r) => !r.excess && !r.multi && !r.duplicate))
+  assert.deepEqual(
+    sim.eligible,
+    eligible.map((v) => v.summary.version)
+  )
+  assert.deepEqual(sim.eligible, ['gentle', 'scenes'])
+  assert.equal(sim.winner, eligible.sort((a, b) => b.summary.total - a.summary.total)[0].summary.version)
+  assert.equal(sim.selected, sim.winner)
+  for (const v of sim.variants)
+    assert.deepEqual(
+      v.rows.map((r) => r.turns[0].input),
+      sim.variants[0].rows.map((r) => r.turns[0].input)
+    )
+})

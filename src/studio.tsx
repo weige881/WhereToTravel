@@ -218,7 +218,11 @@ export function Studio() {
                 ['story', '历史'],
                 ['rest', '设施'],
                 ['cost', '票务'],
-                ['transit', '交通']
+                ['transit', '交通'],
+                ['pets', '宠物'],
+                ['parking', '停车'],
+                ['storage', '寄存'],
+                ['charging', '充电']
               ].map(([k, n]) => (
                 <div key={k}>
                   <b>{metrics?.[k] || 0}</b>

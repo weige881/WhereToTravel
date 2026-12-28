@@ -22,7 +22,7 @@ article{background:white;padding:21px 23px;margin:0 0 16px;border-radius:16px;bo
 </style>
 </head><body>
 <header><div class="head">
-<div class="row apart"><div class="identity"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#00978b" d="M1 19l22 2L43 2l-5 27-15 2-16 13 10-16z"/><path fill="#083e3d" d="M2 31l21-10 20-19-18 25-12 3z"/><path fill="#66c5af" d="M38 29l-7-7 15-5z"/></svg><div><h1>行遇北京版 · 逐项验收</h1><small>v2.1.0　38 处地点　2026.12.28</small></div></div>
+<div class="row apart"><div class="identity"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#00978b" d="M1 19l22 2L43 2l-5 27-15 2-16 13 10-16z"/><path fill="#083e3d" d="M2 31l21-10 20-19-18 25-12 3z"/><path fill="#66c5af" d="M38 29l-7-7 15-5z"/></svg><div><h1>行遇北京版 · 逐项验收</h1><small>v2.2.0　38 处地点　2026.12.28</small></div></div>
 <div class="row toolbar"><a class="toSite" href="http://127.0.0.1:4282/" target="_blank" rel="noreferrer">打开网站 ↗</a><button id="import">读取备份</button><input id="upload" type="file" accept=".json,application/json" hidden><button id="issue">导出问题</button><button id="export" class="primary">备份进度</button></div></div>
 <div class="row apart status-line"><div id="counts" aria-live="polite"></div><small id="save-state"></small></div>
 <div class="bar" id="meter" role="progressbar" aria-label="已执行比例"><i></i></div>
@@ -63,12 +63,24 @@ const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replac
 const row=id=>state.records[id]||{status:status[0],note:'',at:''}
 const group=k=>db.groups.find(g=>g.letter===k)
 const recs=k=>db.cases.filter(c=>!k||c.group===k)
-const checkData=obj=>{
- if(!obj||obj.version!==db.id||typeof obj.records!=='object'||!obj.records||Array.isArray(obj.records))throw Error()
+// Legacy checklists use the same original IDs, with shorter F/K and no new sections.
+const versions=['beijing-2.0.0-20261228-30','beijing-2.1.0-20261228-38']
+function knownID(version,id) {
+ if(!db.cases.some(c=>c.id===id)) return false
+ if(version===db.id) return true
+ if(!versions.includes(version)||id[0]==='S'||(id[0]==='K'&&+id.slice(1)>15))return false
+ return version!==versions[0]||!(id[0]==='R'||(id[0]==='F'&&+id.slice(1)>30))
+}
+const priorLabel=old=>old?'旧版 '+old.version.split('-')[1]+' · '+old.status+(old.at?' · '+new Date(old.at).toLocaleString('zh-CN'):''):''
+const checkData=(obj,legacy=false)=>{
+ if(!obj||(obj.version!==db.id&&!(legacy&&versions.includes(obj.version)))||typeof obj.records!=='object'||!obj.records||Array.isArray(obj.records))throw Error()
  const rows={}
  for(const [id,v] of Object.entries(obj.records)){
-  if(!db.cases.some(x=>x.id===id)||!v||!status.includes(v.status)||typeof v.note!=='string'||v.note.length>4000||v.at&&(!Number.isFinite(Date.parse(v.at))||typeof v.at!=='string'))throw Error()
-  rows[id]={status:v.status,note:v.note,at:v.at||''}
+  if(!knownID(obj.version,id)||!v||!status.includes(v.status)||typeof v.note!=='string'||v.note.length>4000||v.at&&(!Number.isFinite(Date.parse(v.at))||typeof v.at!=='string'))throw Error()
+  const old=obj.version===db.id?v.previous:{version:obj.version,status:v.status,at:v.at||''}
+  if(old&&(!versions.includes(old.version)||!knownID(old.version,id)||!status.includes(old.status)||typeof old.at!=='string'||(old.at&&!Number.isFinite(Date.parse(old.at)))))throw Error()
+  rows[id]=obj.version===db.id?{status:v.status,note:v.note,at:v.at||''}:{status:v.status==='未测'?'未测':'待复测',note:v.note,at:''}
+  if(old)rows[id].previous={version:old.version,status:old.status,at:old.at}
  }
  return rows
 }
@@ -116,6 +128,7 @@ function tile(c){
  const btns=copies.map((v,i)=>'<button type="button" class="copy" data-copy="'+esc(v)+'" title="'+esc(v)+'">复制'+(copies.length>1?'第'+(i+1)+'句':'输入')+' · '+esc(v.length>13?v.slice(0,13)+'…':v)+'</button>').join('')
  return '<article id="test-'+id+'" data-case="'+id+'" class="'+(issues(s)?'problem':good(s)?'checked':'')+'"><div class="row apart topline"><div class="test-head"><span class="code">'+id+'</span><h3>'+esc(title)+'</h3></div><div class="marks"><span class="level '+priority.toLowerCase()+'">'+priority+'</span><span class="mode '+(mode==='北邮额度'?'money':'')+'">'+esc(mode)+'</span></div></div>'+
  '<div class="steps"><b class="label">怎么测</b><div><p>'+esc(action)+'</p>'+(btns?'<div class="say">'+btns+'</div>':'')+'</div><b class="label">通过标准</b><p>'+esc(want)+'</p></div>'+
+ (entry.previous?'<p class="previous"><small>'+esc(priorLabel(entry.previous))+'　仅供复测参考</small></p>':'')+
  '<div class="row controls"><button class="good" data-set="通过" aria-label="'+id+' 通过" aria-pressed="'+good(s)+'">✓ 通过</button><button class="bad" data-set="失败" aria-label="'+id+' 失败" aria-pressed="'+(s==='失败')+'">× 失败</button><select aria-label="'+id+' 结果">'+status.map(v=>'<option'+(v===s?' selected':'')+'>'+v+'</option>').join('')+'</select><button class="open-note" aria-expanded="'+!!(entry.note||issues(s))+'">备注</button><button class="next" title="跳至下一项">下一项 ↓</button></div>'+
  '<div class="note"'+(entry.note||issues(s)?'':' hidden')+'><textarea aria-label="'+id+' 实际结果与备注" maxlength="4000" placeholder="实际表现 / 复现步骤 / 浏览器和设备 / 截图编号（不填口令或个人信息）">'+esc(entry.note)+'</textarea><small>失败复测后请保留原记录，并在下拉框选「复测通过」。</small></div><div class="print-only">'+esc(s)+'　'+esc(entry.note||'记录 ____________________________________________')+'</div></article>'
 }
@@ -214,7 +227,7 @@ function exportRows(onlyProblems){
  const t=stats(db.cases)
  const top=[db.title+'　'+db.id,new Date().toLocaleString('zh-CN'),'全部 '+db.cases.length+' 项　通过 '+t.pass+'　失败 '+t.fail+'　未测 '+t.new+'　阻塞 '+t.hold+'　待复测 '+t.wait+'　不适用 '+t.na,onlyProblems?'需跟进 '+set.length+' 项':'全部记录','']
  for(const c of set){const r=row(c.id)
-  top.push(c.id+'　'+c.title+'　'+r.status+'　'+c.priority+'　'+c.mode,'准备　'+group(c.group).setup,'操作　'+c.action,'预期　'+c.want,'记录　'+(r.note||'未填写')+(r.at?'　'+new Date(r.at).toLocaleString('zh-CN'):''),'')
+  top.push(c.id+'　'+c.title+'　'+r.status+'　'+c.priority+'　'+c.mode,'准备　'+group(c.group).setup,'操作　'+c.action,'预期　'+c.want,...(r.previous?[priorLabel(r.previous)]:[]),'记录　'+(r.note||'未填写')+(r.at?'　'+new Date(r.at).toLocaleString('zh-CN'):''),'')
  }
  download(onlyProblems?'需跟进':'全部记录','\uFEFF'+top.join('\r\n'),'text/plain;charset=utf-8')
 }
@@ -271,14 +284,22 @@ function init(){
   if(!f)return
   try{
    if(f.size>6000000)throw Error()
-   const d=JSON.parse(await f.text()), rows=checkData(d)
+   const d=JSON.parse(await f.text()), rows=checkData(d,true)
    const ids=Object.keys(rows)
    if(!ids.length){toast('这份备份还没有记录');return}
+   if(d.version!==db.id){
+     const add=ids.filter(id=>!state.records[id])
+     if(!add.length){toast('当前页已记录这些编号，没有覆盖任何内容');return}
+     if(!confirm('来自 '+d.version.split('-')[1]+' 的备份。只补入 '+add.length+' 条当前页没有的记录，保留原备注和旧结果。已有结论的条目转为「待复测」，不会记为新版通过。是否继续？'))return
+     for(const id of add)state.records[id]=rows[id]
+     navigate(add[0][0],true);toast('已带入 '+add.length+' 条旧记录，没有覆盖本版结果')
+     return
+   }
    const conflict=ids.filter(k=>state.records[k]&&(row(k).status!==rows[k].status||row(k).note!==rows[k].note))
    const chooseNew=!conflict.length||confirm('发现 '+conflict.length+' 条与本机不同的记录。点「确定」采用备份里的记录。点「取消」仅补充本机还没有的编号。')
    for(const id of ids)if(chooseNew||!state.records[id])state.records[id]=rows[id]
    navigate(group(d.group)?d.group:state.group,true);toast('读取完成，共合并 '+(ids.length-(chooseNew?0:conflict.length))+' 条记录')
-  }catch{toast('无法读取，请选择同版本验收页导出的 JSON 备份。原记录保留。')}
+  }catch{toast('无法读取，请选择 2.0、2.1 或本版验收页导出的 JSON 备份。原记录保留。')}
  }
  draw()
 }

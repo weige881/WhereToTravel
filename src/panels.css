@@ -1072,3 +1072,210 @@ dialog.sheet-study {
     min-width: 0;
   }
 }
+
+.continuity-review {
+  margin: 18px 0;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  padding: 0 16px;
+  background: #fbfdfc;
+}
+.continuity-review summary {
+  cursor: pointer;
+  color: var(--deep);
+  font-size: 15px;
+  font-weight: 600;
+  padding: 14px 0;
+}
+.continuity-review label {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 12px 0;
+}
+.continuity-review select {
+  max-width: 100%;
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  padding: 10px;
+  border: 1px solid #bad6d0;
+  border-radius: 10px;
+  background: white;
+  text-overflow: ellipsis;
+}
+.continuity-review .language-example {
+  margin-top: 12px;
+}
+.continuity-review .twins p {
+  white-space: pre-line;
+}
+.language-review details.continuity-review > p,
+.cost-explorer .weight-context {
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 0 0 15px;
+  color: #526f6b;
+}
+
+/* Keep the score's scope and sample size together, including on narrow screens. */
+.platform-scores {
+  margin: 0;
+  min-width: 0;
+  container-type: inline-size;
+}
+.platform-scores.compact {
+  margin-top: 15px;
+  max-width: 500px;
+}
+.scores-head,
+.score-pair a > div,
+.proof-caption,
+.proof-difference div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  justify-content: space-between;
+}
+.scores-head {
+  margin-bottom: 9px;
+  font-size: 14px;
+}
+.scores-head b,
+.proof-difference h4,
+.proof-difference a {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.scores-head span {
+  color: #526f6b;
+  font-size: 13px;
+}
+.scores-head svg,
+.proof-difference h4 svg {
+  width: 16px;
+  height: 16px;
+  color: var(--jade);
+}
+.score-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+  gap: 10px;
+}
+.score-pair a {
+  display: block;
+  text-decoration: none;
+  background: #f6fbfa;
+  border-radius: 14px;
+  border: 1px solid #d5e9e4;
+  padding: 13px 15px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.score-pair a:hover {
+  border-color: #79bcae;
+  background: #f0faf5;
+}
+.score-pair a svg,
+.proof-difference a svg {
+  width: 15px;
+  height: 15px;
+  color: var(--jade);
+}
+.score-pair .score-value {
+  justify-content: flex-start;
+  gap: 5px;
+  align-items: baseline;
+  margin: 5px 0;
+}
+.score-value strong {
+  font-size: 25px;
+  font-weight: 650;
+  color: var(--deep);
+  font-variant-numeric: tabular-nums;
+}
+.score-pair small,
+.score-pair .score-value span,
+.proof-caption small {
+  font-size: 12px;
+  color: #56716e;
+}
+.score-pair .score-value span {
+  margin-left: auto;
+}
+.platform-scores > p,
+.platform-scores details p,
+.review-gap p,
+.proof-difference p {
+  font-size: 13px;
+  line-height: 1.75;
+  color: #4c6966;
+  margin: 8px 0 0;
+}
+.platform-scores details {
+  font-size: 12px;
+  color: var(--jade);
+  margin-top: 5px;
+}
+.platform-scores summary {
+  cursor: pointer;
+}
+.review-gap,
+.proof-difference {
+  padding: 13px 15px;
+  border-radius: 13px;
+  font-size: 14px;
+}
+.review-gap {
+  display: flex;
+  gap: 10px;
+  background: #f0f7f8;
+}
+.review-gap svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--deep);
+  margin-top: 3px;
+}
+.review-gap p {
+  margin-top: 3px;
+}
+.proof-difference {
+  background: #fff9ed;
+  border: 1px solid #f4e5c2;
+  color: #735b2e;
+}
+.proof-difference h4 svg,
+.proof-difference p,
+.proof-difference a svg,
+.proof-difference a {
+  color: inherit;
+}
+.proof-difference div {
+  justify-content: flex-start;
+  margin-top: 8px;
+}
+.proof-difference a {
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 28px;
+}
+@container (max-width:345px) {
+  .score-pair {
+    gap: 7px;
+  }
+  .score-pair a {
+    padding: 9px 12px;
+  }
+  .score-value strong {
+    font-size: 21px;
+  }
+  .score-pair .score-value {
+    margin: 2px 0;
+  }
+}

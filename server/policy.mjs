@@ -80,8 +80,9 @@ export function chooseSlot(ctx, version) {
   if (version === 'warm') return next(['need', 'scene'])
   if (version === 'nearby') return next(['origin', 'need'])
   // A clear first message can be enough. Ask when the answer can change the short list.
-  const nearMatters = t.near || t.short || t.travelLimit || t.radius || t.duration <= 70
-  if ((t.near || t.radius || t.travelLimit) && can('origin')) return 'origin'
+  const nearMatters =
+    t.near || t.directRail || t.fewChanges || t.short || t.travelLimit || t.radius || t.duration <= 70
+  if ((t.near || t.directRail || t.fewChanges || t.radius || t.travelLimit) && can('origin')) return 'origin'
   if (i.cues?.upset && t.short && can('origin') && !t.area) return 'origin'
   if (tired && k.scene && k.need && (!nearMatters || !!t.origin || !!t.area)) return null
   if (tired && !k.need && can('need')) return 'need'

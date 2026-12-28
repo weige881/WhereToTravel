@@ -1,5 +1,6 @@
 import { PLACES, SPOTS, AREAS, ORIGINS, distance, referenceScore, distanceText } from './catalog.mjs'
 import { unique, cleanTrip, GOALS } from './understand.mjs'
+import { railJourney } from './rail.mjs'
 export { unique }
 export const clock = (m) =>
   String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(Math.round(m % 60)).padStart(2, '0')
@@ -15,16 +16,35 @@ const slow = (t) =>
   t.short || t.steps || t.pace === 'slow' || ['family', 'kids'].includes(t.party) || t.need === 'rest'
 export function transit(a, b, t = {}) {
   const d = distance(a, b)
-  const walk = t.walkOnly || d <= (t.short ? 0.42 : t.steps ? 0.65 : 1.2)
+  const walk = t.walkOnly || (!t.directRail && d <= (t.short ? 0.42 : t.steps ? 0.65 : 1.2))
   const minutes = walk
     ? five(Math.max(5, d * (slow(t) ? 23 : 19)))
     : five((d < 1 ? 12 : 18) + d * 4 + ((t.steps || t.short) && d > 1 ? 8 : 0))
+  const rail = !walk && !t.noRail ? railJourney(a, b, t) : null
+  // Short interchanges can be much slower than going one stop on the surface.
+  // Never include a partial rail-only time as a door-to-door estimate.
+  const useRail =
+    !!rail?.minutes &&
+    (t.directRail ||
+      t.fewChanges ||
+      ((d >= 2 || rail.minutes <= minutes + 15) &&
+        rail.changes <= 2 &&
+        (!t.short || Math.max(rail.firstKm, rail.lastKm) < 1.1)))
+  const invalid = t.directRail && !walk && (!useRail || rail.changes > 0)
   return {
     kind: 'transfer',
-    minutes,
+    minutes: useRail ? rail.minutes : minutes,
     km: Math.round(d * 100) / 100,
-    mode: walk ? '步行' : '公交或地铁',
-    cost: walk ? 0 : Math.max(5, Math.ceil(d / 8) + 4)
+    mode: walk
+      ? '步行'
+      : useRail
+        ? rail.segments.some((s) => s.line === '西郊线')
+          ? '轨道交通'
+          : '地铁'
+        : '地面接驳',
+    cost: walk ? 0 : Math.max(5, Math.ceil(d / 8) + 4),
+    ...(useRail && !invalid ? { rail } : {}),
+    ...(invalid ? { error: '这段路暂时没找到符合要求的地铁直达方案' } : {})
   }
 }
 function bounds(t) {
@@ -46,15 +66,21 @@ function bounds(t) {
   )
   return { start, end }
 }
+export function canFitAnyVisit(t) {
+  const { start, end } = bounds(t)
+  return PLACES.some((p) => Math.max(start, p.start) + p.min <= Math.min(end, p.end))
+}
 export function conflict(p, t, secondary = false, skipTime = false) {
   const d = t.origin ? distance(ORIGINS[t.origin], p.coord) : null
   const travel = t.origin ? transit(ORIGINS[t.origin], p.coord, t) : null
   const { start, end } = bounds(t)
+  if (!secondary && travel?.error) return travel.error
   if (t.area && t.area !== p.area) return '超出你选的' + AREAS[t.area]
   if (t.rain && !tag(p, 'indoor')) return '主要行程在室外，不能避雨'
   if (t.goals.includes('indoor') && !tag(p, 'indoor')) return '这段路在室外'
   if (t.outside && tag(p, 'indoor')) return '这里主要在室内'
   if (t.noParks && isPark(p)) return '你这次不想去公园'
+  if (t.park && !t.rain && !secondary && !isPark(p)) return '你想去公园，这里不符合'
   if (t.walkOnly && d != null && d > 1.8 && !t.travelLimit && !t.radius && !secondary) return '步行过去有点远'
   if (t.steps && tag(p, 'stairs')) return '这段路有台阶'
   if (t.short && !tag(p, 'easy') && (!tag(p, 'sit') || p.min > 35)) return '这段路需要多走一会儿'
@@ -204,6 +230,7 @@ export function ranked(trip, opts = {}) {
     if (slow(t)) score += tag(p, 'easy') ? 8 : -4
     if (t.steps && tag(p, 'easy')) score += 8
     if (t.localOnly && tag(p, 'local')) score += 7
+    if (t.localOnly && !t.park && !isPark(p) && tag(p, 'local')) score += 6
     if (t.budget != null && p.cost === 0) score += 4
     if (t.start >= 1000 && tag(p, 'nightlife')) score += 9
     if (t.goals.includes('food') && p.id === 'qian') score += 18
@@ -220,6 +247,11 @@ export function ranked(trip, opts = {}) {
       : t.origin
         ? distance(ORIGINS[t.origin], p.coord)
         : null
+    if (d != null && t.fewChanges) {
+      const journey = transit(opts.anchor || ORIGINS[t.origin], p.coord, t)
+      if (journey.rail) score -= journey.rail.changes * 12
+      else if (journey.mode !== '步行') score -= 18
+    }
     if (d != null) score -= d * (opts.anchor ? 6 : t.near ? 11 : t.short ? 5 : 2.5)
     if (
       !opts.secondary &&
@@ -257,6 +289,10 @@ export function explain(p, trip) {
   const phrases = []
   if (t.origin) phrases.push('从' + t.origin + '直线' + distanceText(distance(ORIGINS[t.origin], p.coord)))
   if (t.crowd && p.crowd < 3) phrases.push(p.crowd < 2 ? '避开主要打卡人流' : '选外围，避开高峰')
+  if (t.origin && (t.directRail || t.fewChanges)) {
+    const rail = transit(ORIGINS[t.origin], p.coord, t).rail
+    if (rail) phrases.push(rail.changes ? '地铁换乘 ' + rail.changes + ' 次' : '地铁不换乘')
+  }
   if (t.short && tag(p, 'easy')) phrases.push('只走近处一段')
   if (t.rain && tag(p, 'indoor')) phrases.push('在室内躲雨')
   if (t.party === 'kids' && tag(p, 'kids')) phrases.push('孩子也有地方停下来')
@@ -301,6 +337,7 @@ function schedule(raw, order, custom = {}) {
   const addRide = (to, title) => {
     if (!coord) return
     const r = transit(coord, to, t)
+    if (r.error) return r.error
     ride += r.cost
     km += r.km
     push('transfer', title, r.minutes, r)
@@ -317,7 +354,8 @@ function schedule(raw, order, custom = {}) {
       } else if ((slow(t) || n % 2 === 0) && rows.at(-1)?.minutes >= 40)
         push('pause', '歇一会儿再走', slow(t) ? 20 : 15)
     }
-    addRide(p.coord, '前往' + p.name)
+    const rideError = addRide(p.coord, '前往' + p.name)
+    if (rideError) return bad(p.name + '安排不上。' + rideError + '。', id)
     if (now < p.start) {
       if (p.start - now > 120)
         return bad('去' + p.name + '还太早，建议 ' + clock(p.start) + ' 前后再到。', id)
@@ -360,7 +398,14 @@ function schedule(raw, order, custom = {}) {
     push('stop', p.name, stay, { id, cost: p.cost })
     coord = p.coord
   }
-  if (t.round && t.origin) addRide(ORIGINS[t.origin], '回到' + t.origin)
+  if (t.round && t.origin) {
+    const error = addRide(ORIGINS[t.origin], '回到' + t.origin)
+    if (error) return bad('回程' + error + '。', order.at(-1))
+  }
+  if (rows.some((r) => r.mode === '地面接驳'))
+    warnings.push('地面接驳按直线距离粗估，请另查公交或打车时间与费用。')
+  if (rows.some((r) => r.rail?.outside.length))
+    warnings.push('有一段可能要出站换乘，请核对进出站方式与票价。')
   const meal = hadLunch ? 30 : 0
   if ((t.radius || t.travelLimit || t.walkOnly || t.near) && !t.origin)
     warnings.push('没有起点，无法核实距离和通勤限制。')
