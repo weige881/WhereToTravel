@@ -13,6 +13,7 @@ const add = async (p) => {
   files[p] = await read('public' + p, 'base64')
 }
 await add('/favicon.svg')
+await add('/ratings.html')
 await add('/lake.webp')
 await add('/shore.webp')
 for (const dir of ['maps', 'images']) {
@@ -57,7 +58,7 @@ const css = bundled.outputFiles.find((v) => v.path.endsWith('.css')).text
 const bootstrap =
   'globalThis.__XY_FILES=Object.fromEntries(Object.entries(' +
   JSON.stringify(files) +
-  ').map(([name,b64])=>[name,URL.createObjectURL(new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],{type:name.endsWith(".svg")?"image/svg+xml":"image/webp"}))]));'
+  ').map(([name,b64])=>[name,URL.createObjectURL(new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],{type:name.endsWith(".svg")?"image/svg+xml":name.endsWith(".html")?"text/html;charset=utf-8":"image/webp"}))]));'
 const license = (
   await Promise.all(
     [
@@ -88,4 +89,5 @@ if (/BUPT_API_KEY|AGENCY_BEARER|myai\.bupt\.edu\.cn|ZHIPU_API_KEY|\/api\/chat/.t
 const output = resolve(root, 'standalone', '行遇-离线体验.html')
 await mkdir(resolve(root, 'standalone'), { recursive: true })
 await writeFile(output, html)
+await writeFile(resolve(root, '行遇-离线体验.html'), html)
 console.log('Created', relative(root, output), (Buffer.byteLength(html) / 1048576).toFixed(1) + ' MiB')

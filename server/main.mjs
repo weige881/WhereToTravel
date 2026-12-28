@@ -4,7 +4,9 @@ import { fileURLToPath } from 'node:url'
 import { resolve, extname, sep } from 'node:path'
 import { CITIES, BY_ID, CHECKED_ON, MAP, WIDE, TAGS, PLACES, AREAS, ORIGIN_SHORTCUTS } from './catalog.mjs'
 import {
-  NEEDS,FLAGS,MEMORIES,
+  NEEDS,
+  FLAGS,
+  MEMORIES,
   PARTIES,
   GOALS,
   PACES,
@@ -65,14 +67,18 @@ function throttle() {
     if (lines.size > 5000) for (const [code, n] of lines) if (n.until < now) lines.delete(code)
   }
 }
-const getSession = (req) => req.headers.cookie?.match(/(?:^|;\s*)xy_beijing_session=([a-f0-9]{64})(?:;|$)/)?.[1] || ''
-const cookie = (s) => 'xy_beijing_session=' + s + '; Path=/; HttpOnly; SameSite=Strict; Max-Age=' + (s ? 604800 : 0)
+const getSession = (req) =>
+  req.headers.cookie?.match(/(?:^|;\s*)xy_beijing_preview_session=([a-f0-9]{64})(?:;|$)/)?.[1] || ''
+const cookie = (s) =>
+  'xy_beijing_preview_session=' + s + '; Path=/; HttpOnly; SameSite=Strict; Max-Age=' + (s ? 604800 : 0)
 const staticRoot = resolve(ROOT, 'dist')
 async function servePage(req, res, url) {
   check(req.method === 'GET' || req.method === 'HEAD', '不支持该操作。', 405)
   const rel = url.pathname === '/' ? 'index.html' : url.pathname.slice(1)
   if (
-    !/^(?:index\.html|favicon\.svg|lake\.webp|shore\.webp|(?:assets|images|maps|fonts)\/[A-Za-z0-9._\-/]+)$/.test(rel) ||
+    !/^(?:index\.html|ratings\.html|favicon\.svg|lake\.webp|shore\.webp|(?:assets|images|maps|fonts)\/[A-Za-z0-9._\-/]+)$/.test(
+      rel
+    ) ||
     rel.includes('..')
   )
     return notFound()
@@ -85,9 +91,12 @@ async function servePage(req, res, url) {
     res.writeHead(200, {
       'Content-Type': TYPES[extname(file)],
       'Content-Length': st.size,
+      ...(rel === 'ratings.html'
+        ? { 'Content-Disposition': 'attachment; filename="beijing-dialogue-rating.html"' }
+        : {}),
       'Cache-Control': rel.startsWith('assets/')
         ? 'public,max-age=31536000,immutable'
-        : rel === 'index.html'
+        : rel.endsWith('.html')
           ? 'no-store'
           : 'public,max-age=3600'
     })
@@ -148,10 +157,25 @@ export function createApp({
       }
       const ok = (payload) => reply(res, payload)
       if (req.method === 'GET') {
-        if (path === '/api/health') return ok({ ok: true, app: 'WhereToTravel', cities: 1, region:'北京', districts:CITIES.length,places:PLACES.length })
+        if (path === '/api/health')
+          return ok({
+            ok: true,
+            app: 'WhereToTravel',
+            cities: 1,
+            region: '北京',
+            districts: CITIES.length,
+            places: PLACES.length
+          })
         if (path === '/api/bootstrap')
           return ok({
-            areas: AREAS,places: PLACES,map: MAP,wide: WIDE,tags:TAGS,originTips:ORIGIN_SHORTCUTS,needs:NEEDS,flags:FLAGS,
+            areas: AREAS,
+            places: PLACES,
+            map: MAP,
+            wide: WIDE,
+            tags: TAGS,
+            originTips: ORIGIN_SHORTCUTS,
+            needs: NEEDS,
+            flags: FLAGS,
             memories: MEMORIES,
             parties: PARTIES,
             goals: GOALS,
@@ -164,7 +188,7 @@ export function createApp({
         if (path === '/api/me') return ok(account(user))
         if (path === '/api/agency') {
           requireAgency()
-          return ok({...store.agency(uid),metrics:services.metrics(uid)})
+          return ok({ ...store.agency(uid), metrics: services.metrics(uid) })
         }
         return notFound()
       }
@@ -224,7 +248,7 @@ export function createApp({
       if (path === '/api/preview') {
         const s = cleanState(b.state)
         check(s.city && s.order.length)
-        return ok(planDay(s.city, cleanTrip(b.state.effective||b.state.trip), s.order, s.changes))
+        return ok(planDay(s.city, cleanTrip(b.state.effective || b.state.trip), s.order, s.changes))
       }
       if (path === '/api/consent') {
         limit(who + ':agent', 12)
@@ -237,12 +261,12 @@ export function createApp({
       }
       if (path === '/api/weather') {
         limit(who + ':weather', 12)
-        return ok(await services.weather(b.city, b.date,b.place))
+        return ok(await services.weather(b.city, b.date, b.place))
       }
       if (path === '/api/latest') {
         requireLogin()
         limit(who + ':search', 4)
-        return ok(await services.latest(b.city, b.topic,b.place))
+        return ok(await services.latest(b.city, b.topic, b.place))
       }
       if (path.startsWith('/api/agency/')) {
         requireAgency()

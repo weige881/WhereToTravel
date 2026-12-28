@@ -31,7 +31,7 @@ export function loadConfig(overrides = {}) {
     models.zhipu = { name: '智谱', model, key: e.ZHIPU_API_KEY, base: 'https://open.bigmodel.cn/api/paas/v4' }
   }
   return {
-    port: number(e.PORT, 4281, 1, 65535),
+    port: number(e.PORT, 4282, 1, 65535),
     dataDir: e.WT_DATA_DIR || resolve(ROOT, '.local', 'beijing'),
     models,
     defaultProvider:

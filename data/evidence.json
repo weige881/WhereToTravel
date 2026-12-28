@@ -679,5 +679,210 @@
       "relation": "周边交通",
       "url": "https://my.trip.com/moments/detail/beijing-1-120182307?locale=zh-MY"
     }
+  ],
+  "shuang": [
+    {
+      "label": "市园林绿化局 · 收费类型",
+      "note": "公园名录将双秀公园列作收费公园，开放时间有限。",
+      "provider": "official",
+      "relation": "公开资料",
+      "url": "https://yllhj.beijing.gov.cn/ggfw/bjsggml/zhgy/xcq/202206/t20220614_2740273.shtml"
+    },
+    {
+      "label": "西城区 · 园林与方位",
+      "note": "园子在北三环中路南侧，中式园林之外还有一座日式翠石园。",
+      "provider": "official",
+      "relation": "公开资料",
+      "url": "https://www.bjxch.gov.cn/zt/jdjmpdsjd/xxxq/pnidpv949142.html"
+    },
+    {
+      "label": "携程 · 游人提到的票价",
+      "note": "有游客留言提到入园票价为两角。",
+      "provider": "trip",
+      "relation": "票价需核对",
+      "url": "https://you.ctrip.com/sight/beijing1/107656.html"
+    },
+    {
+      "label": "旅行者手记 · 不同说法",
+      "note": "也有攻略把入园写成免费。实际收费以园方公示为准。",
+      "provider": "trip",
+      "relation": "票价说法不同",
+      "url": "https://hk.trip.com/moments/poi-shuangxiu-park-north-gate-90811/"
+    }
+  ],
+  "rending": [
+    {
+      "label": "市园林绿化局 · 人定湖",
+      "note": "公园位于六铺炕街一带，南侧以花架、水景和雕塑组成欧式庭院，名录中为免费。",
+      "provider": "official",
+      "relation": "公开资料",
+      "url": "https://yllhj.beijing.gov.cn/ggfw/bjsggml/zhgy/xcq/202206/t20220614_2740271.shtml"
+    },
+    {
+      "label": "携程 · 傍晚活动",
+      "note": "有游客提到晚上会碰见散步和跳舞的居民，安静程度随时间变化。",
+      "provider": "trip",
+      "relation": "客流提醒",
+      "url": "https://you.ctrip.com/sight/beijing1/107705.html"
+    },
+    {
+      "label": "旅行者手记 · 到达",
+      "note": "有人从安德里北街站步行过去。出站到具体湖岸仍要留时间。",
+      "provider": "trip",
+      "relation": "体验参考",
+      "url": "https://www.trip.com/moments/poi-rending-lake-park-90856/"
+    }
+  ],
+  "haitang": [
+    {
+      "label": "市园林绿化局 · 朝阳段",
+      "note": "朝阳段跨中轴路两侧，公园名录显示门票免费，并非全天开放。",
+      "provider": "official",
+      "relation": "公开资料",
+      "url": "https://yllhj.beijing.gov.cn/ggfw/bjsggml/zlgy/cyq/202206/t20220615_2741267.shtml"
+    },
+    {
+      "label": "北京市政府 · 海棠花期",
+      "note": "四月的赏花记录展示了沿水盛开的海棠。花期受天气和年份影响。",
+      "provider": "official",
+      "relation": "季节限制",
+      "url": "https://www.beijing.gov.cn/tsbj/sxym/202604/t20260407_4575636.html"
+    },
+    {
+      "label": "旅行者手记 · 花溪",
+      "note": "有人为多品种的海棠专程赶来，也提到这一段越来越热门。",
+      "provider": "trip",
+      "relation": "花期较热闹",
+      "url": "https://hk.trip.com/travel-guide/attraction/beijing/haitang-huaxi-31676893/"
+    }
+  ],
+  "stone": [
+    {
+      "label": "市文物局 · 真觉寺旧址",
+      "note": "馆址在五塔寺村，室内外均有石刻展陈。",
+      "provider": "official",
+      "relation": "公开资料",
+      "url": "https://wwj.beijing.gov.cn/bjww/362771/362772/545790/index.html"
+    },
+    {
+      "label": "北京市政府 · 参观提示",
+      "note": "常规开放日在周二至周日，入馆会提前截止。节假日和展陈调整应再查公告。",
+      "provider": "official",
+      "relation": "公开资料",
+      "url": "https://www.beijing.gov.cn/renwen/sy/whkb/202604/t20260422_4603150.html"
+    },
+    {
+      "label": "北京旅游网 · 到达与优待",
+      "note": "可从国家图书馆方向沿长河步行过去。部分免票安排有名额和预约限制。",
+      "provider": "official",
+      "relation": "公开资料",
+      "url": "https://s.visitbeijing.com.cn/attraction/119047"
+    },
+    {
+      "label": "旅行者手记 · 费用",
+      "note": "有行前攻略按成人二十元估算，未把限量优惠作为默认票价。",
+      "provider": "trip",
+      "relation": "费用参考",
+      "url": "https://hk.trip.com/moments/poi-the-beijing-stone-carving-art-museum-15150721/"
+    }
+  ],
+  "luxun": [
+    {
+      "label": "市文物局 · 免费开放博物馆",
+      "note": "西城馆区在阜成门内宫门口二条，收入北京地区免费开放博物馆名录。",
+      "provider": "official",
+      "relation": "公开资料",
+      "url": "https://wwj.beijing.gov.cn/bjww/362771/362773/546583/index.html"
+    },
+    {
+      "label": "北京市政府 · 故居",
+      "note": "旧居是博物馆内的一座小四合院，建于 1924 年。",
+      "provider": "official",
+      "relation": "公开资料",
+      "url": "https://www.beijing.gov.cn/renwen/rwzyd/qgzdwwbhdw/bjlxgj/202210/t20221031_2848710.html"
+    },
+    {
+      "label": "旅行者手记 · 参观准备",
+      "note": "部分攻略提醒事前确认预约。请从馆方渠道查看当前入馆政策。",
+      "provider": "trip",
+      "relation": "入馆需核实",
+      "url": "https://my.trip.com/travel-guide/attraction/beijing/lu-xun-s-former-residence-145589541"
+    }
+  ],
+  "architecture": [
+    {
+      "label": "古建馆 · 票价与预约",
+      "note": "馆方提示提前查看预约，成人票按十五元参考，学生和特定时段有不同政策。",
+      "provider": "official",
+      "relation": "公开资料",
+      "url": "https://www.bjxntgjg.cn/"
+    },
+    {
+      "label": "北京旅游网 · 开放日",
+      "note": "常规周一闭馆，暑期可能调整。行程为参观结束预留早于闭馆的余量。",
+      "provider": "official",
+      "relation": "闭馆日需再查",
+      "url": "https://s.visitbeijing.com.cn/attraction/119967"
+    },
+    {
+      "label": "旅行者手记 · 藻井",
+      "note": "有人把藻井和庭院作为重点，建议挑一两样慢慢看。",
+      "provider": "trip",
+      "relation": "体验参考",
+      "url": "https://tw.trip.com/moments/detail/beijing-1-159505620/"
+    }
+  ],
+  "wall": [
+    {
+      "label": "市园林绿化局 · 街边公园",
+      "note": "公园南北狭长，沿线留有通行路口和绿色休憩空间。",
+      "provider": "official",
+      "relation": "公开资料",
+      "url": "https://yllhj.beijing.gov.cn/ggfw/bjsggml/zlgy/dcq/202206/t20220615_2740843.shtml"
+    },
+    {
+      "label": "北京市政府 · 景观更新",
+      "note": "更新包含红墙周边的绿植、照明和文化探访标识。",
+      "provider": "official",
+      "relation": "公开资料",
+      "url": "https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202308/t20230810_3219410.html"
+    },
+    {
+      "label": "旅行者手记 · 路口花坛",
+      "note": "有游客在五四大街附近拍到初夏花坛，其他季节景致会不同。",
+      "provider": "trip",
+      "relation": "季节限制",
+      "url": "https://my.trip.com/moments/detail/beijing-1-145430314?locale=zh-MY"
+    }
+  ],
+  "forest": [
+    {
+      "label": "市园林绿化局 · 一期",
+      "note": "一期在东小口镇，服务周边社区的日常休闲与锻炼。",
+      "provider": "official",
+      "relation": "公开资料",
+      "url": "https://yllhj.beijing.gov.cn/ggfw/bjsggml/zlgy/cpq/202206/t20220615_2741791.shtml"
+    },
+    {
+      "label": "市园林绿化局 · 二期",
+      "note": "二期也列作免费公园，有开放时段限制。",
+      "provider": "official",
+      "relation": "公开资料",
+      "url": "https://yllhj.beijing.gov.cn/ggfw/bjsggml/zlgy/cpq/202206/t20220615_2741805.shtml"
+    },
+    {
+      "label": "携程 · 周边游客的提醒",
+      "note": "奥北森林公园页面有游客提到在东小口森林公园赏花时碰到人多、停车难。仅作周边印象参考。",
+      "provider": "trip",
+      "relation": "周边游记",
+      "url": "https://you.ctrip.com/sight/beijing1/136046395.html"
+    },
+    {
+      "label": "北京旅游网 · 公园位置",
+      "note": "公园在昌平区，位于奥林匹克森林公园以北。",
+      "provider": "official",
+      "relation": "公开资料",
+      "url": "https://s.visitbeijing.com.cn/index.php/attraction/119568"
+    }
   ]
 }

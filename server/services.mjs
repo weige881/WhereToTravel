@@ -51,9 +51,9 @@ export function createServices(config, store, fetcher = fetch) {
     votes = new Map()
   const testing = new Map()
   const consults = new Map()
-  function metrics(uid){
+  function metrics(uid) {
     const live = store.agency(uid).live
-    return (live && consults.get(live.rev)) || {total:0,access:0,event:0,hours:0,story:0,rest:0}
+    return (live && consults.get(live.rev)) || { total: 0, access: 0, event: 0, hours: 0, story: 0, rest: 0 }
   }
   function discard(who, city) {
     for (const [k, val] of pending) if (val.who === who && (!city || city === val.city)) pending.delete(k)
@@ -216,11 +216,14 @@ export function createServices(config, store, fetcher = fetch) {
     const city = BY_ID.get(v.city)
     const question = city.name + ' · ' + findPlace(city, v.place).name + '，' + queries[v.topic]
     const result = await connect(cfg, v.topic, question)
-    if (cfg.demo && v.topic==='story') result.answer = findPlace(city,v.place).sources[0].note+' 这是本地资料摘要，完整出处可在「资料与口碑」核对。'
-    if(!cfg.rev.startsWith("example-")){
-      const stats=consults.get(cfg.rev)||{total:0,access:0,event:0,hours:0,story:0,rest:0}
-      stats.total++; stats[v.topic]=(stats[v.topic]||0)+1
-      consults.set(cfg.rev,stats)
+    if (cfg.demo && v.topic === 'story')
+      result.answer =
+        findPlace(city, v.place).sources[0].note + ' 这是本地资料摘要，完整出处可在「资料与口碑」核对。'
+    if (!cfg.rev.startsWith('example-')) {
+      const stats = consults.get(cfg.rev) || { total: 0, access: 0, event: 0, hours: 0, story: 0, rest: 0 }
+      stats.total++
+      stats[v.topic] = (stats[v.topic] || 0) + 1
+      consults.set(cfg.rev, stats)
     }
     return { ...result, name: cfg.name, city: v.city }
   }
@@ -231,7 +234,7 @@ export function createServices(config, store, fetcher = fetch) {
     const day = isDate(date) ? date : today
     const offset = (Date.parse(day) - Date.parse(today)) / 86400000
     check(offset >= 0 && offset <= 6, '只能查今天起 7 天内的天气，出发前再来核实。')
-    const [lon, lat] = findPlace(city,place)?.coord || city.map.center
+    const [lon, lat] = findPlace(city, place)?.coord || city.map.center
     const url = new URL('https://api.open-meteo.com/v1/forecast')
     url.search = new URLSearchParams({
       latitude: String(lat),
@@ -286,7 +289,13 @@ export function createServices(config, store, fetcher = fetch) {
     const city = BY_ID.get(id)
     check(city && has(TOPICS, topic))
     check(config.searchKey, '未启用联网搜索。可先查看当地官方来源。', 503)
-    const q = '北京' + city.name + ' ' + (findPlace(city,place)||city.places[0]).name + ' 官方公告 ' + TOPICS[topic]
+    const q =
+      '北京' +
+      city.name +
+      ' ' +
+      (findPlace(city, place) || city.places[0]).name +
+      ' 官方公告 ' +
+      TOPICS[topic]
     try {
       const r = await fetcher('https://open.bigmodel.cn/api/paas/v4/web_search', {
         method: 'POST',

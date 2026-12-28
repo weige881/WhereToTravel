@@ -22,9 +22,23 @@ type Props = {
   route?: boolean
 }
 
-export function JourneyMap({ city:input, ids, point, select, expand, compact = false, full = false, route = true }: Props) {
-  const city = input.wide && (ids.includes('shahe') || point==='shahe' || ids.length===0)
-   ? {...input,id:'jingwide',map:input.wide} : input
+export function JourneyMap({
+  city: input,
+  ids,
+  point,
+  select,
+  expand,
+  compact = false,
+  full = false,
+  route = true
+}: Props) {
+  const outside = input.places.some((p) => {
+    if (p.id !== point && !ids.includes(p.id)) return false
+    const { x, y } = project(input, p)
+    return Math.min(x, y, 1 - x, 1 - y) < 0.04
+  })
+  const city =
+    input.wide && (outside || ids.length === 0) ? { ...input, id: 'jingwide', map: input.wide } : input
   const el = useRef<HTMLDivElement>(null)
   const [size, resize] = useState({ w: 500, h: 340 })
   const [extra, change] = useState({ zoom: 1, x: 0, y: 0 })
@@ -47,8 +61,8 @@ export function JourneyMap({ city:input, ids, point, select, expand, compact = f
     e = Math.max(...ys)
   const { w, h } = size,
     base = Math.max(w, h)
-  const limit = Math.min((w-54) / Math.max(.04,b-a), (h-60) / Math.max(.04,e-d))
-  const minimum = Math.min(base,Math.max(1,limit))
+  const limit = Math.min((w - 54) / Math.max(0.04, b - a), (h - 60) / Math.max(0.04, e - d))
+  const minimum = Math.min(base, Math.max(1, limit))
   const fit = bound(
     Math.min(
       (w - (compact ? 70 : w < 420 ? 142 : 150)) / Math.max(0.075, b - a),
@@ -60,8 +74,8 @@ export function JourneyMap({ city:input, ids, point, select, expand, compact = f
   const span = bound(fit * extra.zoom, minimum, base * 8)
   const center = { x: (a + b) / 2, y: (d + e) / 2 }
   const origin = {
-    x: span<w ? w/2-center.x*span+extra.x : bound(w / 2 - center.x * span + extra.x, w - span, 0),
-    y: span<h ? h/2-center.y*span+extra.y : bound(h / 2 - center.y * span + extra.y, h - span, 0)
+    x: span < w ? w / 2 - center.x * span + extra.x : bound(w / 2 - center.x * span + extra.x, w - span, 0),
+    y: span < h ? h / 2 - center.y * span + extra.y : bound(h / 2 - center.y * span + extra.y, h - span, 0)
   }
   const screen = (p: Point) => ({ x: p.x * span + origin.x, y: p.y * span + origin.y })
   const points = geo.map(screen)
@@ -94,8 +108,8 @@ export function JourneyMap({ city:input, ids, point, select, expand, compact = f
     pick(id)
   }
   useEffect(() => {
-    if(point&&!compact&&(!route||!ids.includes(point)))focus(point)
-    else if(route)change({zoom:1,x:0,y:0})
+    if (point && !compact && (!route || !ids.includes(point))) focus(point)
+    else if (route) change({ zoom: 1, x: 0, y: 0 })
   }, [point, signature, w, h])
   function zoom(factor: number) {
     change((v) => {
@@ -214,7 +228,7 @@ export function JourneyMap({ city:input, ids, point, select, expand, compact = f
       )}
       {placements.map(({ p, i, m, pos }) => {
         const choose = () => {
-          if(!route)focus(m.id)
+          if (!route) focus(m.id)
           else pick(m.id)
           select?.(m.id)
         }
