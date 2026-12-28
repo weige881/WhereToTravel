@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>行遇北京版 · 逐项验收</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#113b39;--muted:#516b68;--line:#dce8e5;--mint:#def5ee;--jade:#00776d;--bg:#f2f7f6;--coral:#a13d29;scroll-padding:140px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Microsoft YaHei UI","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea,a{font:inherit;color:inherit;min-width:0}button,select,a{cursor:pointer}a{text-decoration:none}button,select,input,textarea,.toSite{border:1px solid #cfdedb;border-radius:10px;background:#fff;padding:8px 12px;transition:background-color .12s}button:hover,a.toSite:hover{background:#e8f6f3;border-color:#7bb6ad}button:disabled{cursor:default;color:#849996;opacity:.75}button:focus-visible,summary:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #38b9aa;outline-offset:3px}input:focus,textarea:focus,select:focus{outline-color:var(--jade)}.primary{background:var(--jade);border-color:var(--jade);color:white}.primary:hover{background:#00665e}.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.apart{justify-content:space-between}
+h1,h2,h3,p{margin:0}h1{font-size:23px;letter-spacing:.02em}h2{font-size:24px;line-height:1.32}h3{font-size:18px;line-height:1.5}.muted,small{color:var(--muted);font-size:13px}.bar{height:7px;border-radius:100px;overflow:hidden;background:#dceae7}.bar i{display:block;background:linear-gradient(to right,#059983,#65c6b3);height:100%;transition:width .18s}#save-state{font-size:12px;color:#466863}#save-state.warn{color:var(--coral);font-weight:700}
+header{background:white;border-bottom:1px solid var(--line)}.head,.grid{width:min(1400px,94%);margin:auto}.head{padding:20px 0 17px}.identity{display:flex;align-items:center;gap:14px}.logo{width:45px;height:45px}.toolbar>*{font-size:14px;font-weight:600}.status-line{margin:16px 0 8px}.status-line b{font-size:16px}#counts{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}.fail{color:var(--coral)}.pass{color:#006a5f}
+.grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px;align-items:start;padding:24px 0 60px}aside{position:sticky;top:10px;padding:0 6px 16px 0;max-height:calc(100vh - 20px);overflow-y:auto;scrollbar-width:thin}.nav-label{font-size:13px;color:var(--muted);margin:0 8px 8px}#modules{display:grid;gap:4px}#modules button{border:0;background:none;display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:4px;text-align:left;font-size:14px;line-height:1.55;padding:9px 8px}#modules button:hover{background:#e4efeb}#modules button[aria-current=true]{background:#d9f0eb;color:#005e56;font-weight:700}#modules em{font-size:12px;font-weight:650;font-style:normal;color:#407670}#modules small{font-size:11px;font-weight:500;white-space:nowrap}
+main{min-width:0}.tips{padding:14px 18px;border:1px solid #cfe5df;background:#e9f6f0;border-radius:12px;color:#265650;font-size:14px}summary{cursor:pointer;font-weight:650}li+li{margin-top:5px}.tips>ol{padding-left:23px}.tips .row{margin-top:12px}.filters{position:sticky;top:0;z-index:3;padding:14px 0;background:var(--bg);font-size:14px}.filters>*{min-height:40px}.filters input{flex:1;min-width:135px}.filters select{padding-right:10px}#module-picker{display:none}.title-line{padding:12px 0 8px}.title-line small{font-variant-numeric:tabular-nums}.legend{font-size:13px;padding-bottom:2px;color:var(--muted)}
+.group-head{margin:22px 0 12px}.group-head h2{font-size:20px}.group-head p,.setup{margin:6px 0 16px;color:#476662;font-size:14px}
+article{background:white;padding:21px 23px;margin:0 0 16px;border-radius:16px;border:1px solid var(--line);box-shadow:0 2px 4px #0d423203;scroll-margin-top:10px}article.checked{border-color:#a8d7c9}article.problem{border-color:#e5bdaf}article.changed{animation:glow .8s}.marks{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.code{font:700 14px/1.6 ui-monospace,"Cascadia Code",Consolas,monospace;color:var(--jade);letter-spacing:.05em}.level,.mode{border-radius:7px;font-size:12px;font-weight:550;padding:2px 8px;color:#506864;background:#eef3f2}.p0{color:#805010;background:#fff1d3}.mode{background:#edf4fb;color:#345977}.money{color:#8a5119;background:#fff1df}.topline{margin-bottom:13px}.test-head{display:flex;flex-wrap:wrap;align-items:center;gap:11px}.controls{font-size:14px;margin-top:14px;border-top:1px solid #ebf1ef;padding-top:13px;gap:7px}.controls select,.controls button,.copy{padding:6px 12px;min-height:35px}.controls select{font-weight:600}.controls .good[aria-pressed=true]{background:var(--jade);color:white;border-color:var(--jade)}.controls .bad[aria-pressed=true]{background:#fff1ed;color:var(--coral);border-color:#dba394}.controls .next{margin-left:auto}.steps{display:grid;grid-template-columns:4.4em minmax(0,1fr);row-gap:9px;align-items:baseline}.label{font-size:13px;font-weight:600;color:#347169}.steps p{overflow-wrap:anywhere}.say{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.copy{font-size:13px;color:#12655e;background:#eff9f6;border-color:#d7ebe5;max-width:100%;text-align:left;overflow-wrap:anywhere}.note{margin:10px 0 0}.note textarea{width:100%;resize:vertical;display:block;height:82px;font-size:14px;color:#123e38;background:#fcfdfd}.note small{display:block;padding-top:4px}.retime{margin-left:auto;text-align:right;font-size:12px}#empty,.final{padding:25px 0;text-align:center;color:var(--muted)}#msg{position:fixed;bottom:20px;left:50%;z-index:5;transform:translateX(-50%);color:white;background:#123e3b;padding:13px 20px;border-radius:13px;max-width:92vw;width:max-content;box-shadow:0 6px 30px #10393622}.hintline{font-size:13px;color:var(--muted);margin:5px 0}.tools-more{display:flex;gap:12px;flex-wrap:wrap}#issue{color:var(--coral)}.bar-and-count{flex:1}.print-only{display:none}footer{color:var(--muted);font-size:13px;padding:24px 0;text-align:center} [hidden]{display:none!important}
+@keyframes glow{0%{box-shadow:0 0 0 4px #96d5ca}100%{box-shadow:0 0 0 0 #96d5ca00}}
+@media(max-width:1060px){.grid{grid-template-columns:1fr;gap:0}.filters{top:0}aside{display:none}#module-picker{display:inline-block}.toolbar{margin-top:8px}.filters input{flex-basis:225px}}
+@media(max-width:620px){:root{scroll-padding-top:12px}body{font-size:14px}.grid{padding-top:12px}.head,.grid{width:93%}.logo{width:36px;height:36px}h1{font-size:19px}h2{font-size:21px}h3{font-size:16px}.toolbar{gap:6px}.toolbar>*{padding:7px 10px;font-size:13px}.filters{position:static;display:grid;grid-template-columns:1fr 1fr;gap:7px}.filters input,#module-picker{grid-column:span 2}.filters>*{font-size:13px;min-width:0}.filters>*:last-child{min-height:35px;padding:4px}article{padding:16px 14px}.steps{display:block}.steps .label{display:block;margin:8px 0 2px}.controls{gap:6px}.controls button,.controls select{padding:6px 10px;min-height:39px}.controls .next{margin-left:0}.retime{font-size:11px}.status-line{gap:4px}#counts{gap:4px 10px;font-size:12px}.marks{gap:6px}.tips{padding:12px 14px}.identity>div small{font-size:12px}.setup{font-size:13px}.copy{font-size:13px}.bar{height:6px}.title-line{padding-top:4px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{@page{size:A4;margin:14mm}body{font-size:10pt;line-height:1.45;background:white;color:#111}.grid{display:block;width:100%;padding:0}.head{width:100%;padding:0}.toolbar,.filters,aside,.tips,.controls,.bar,.say,.note,.logo,#save-state,#msg,.final,footer,.legend{display:none!important}h1,h2{font-size:15pt}h3{font-size:12pt}.title-line{padding:10px 0}.topline{margin-bottom:4px}article{break-inside:avoid;border:0;box-shadow:none;border-radius:0;border-bottom:1px solid #aaa;padding:7px 0;margin:0}.print-only{display:block;font-size:10pt;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px}.steps{row-gap:4px}.group-head{break-after:avoid}.setup,.hintline,.status-line{font-size:10pt}.retime{margin-left:0}}
+</style>
+</head><body>
+<header><div class="head">
+<div class="row apart"><div class="identity"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#00978b" d="M1 19l22 2L43 2l-5 27-15 2-16 13 10-16z"/><path fill="#083e3d" d="M2 31l21-10 20-19-18 25-12 3z"/><path fill="#66c5af" d="M38 29l-7-7 15-5z"/></svg><div><h1>行遇北京版 · 逐项验收</h1><small>v2.0.0　30 处地点　2026.12.28</small></div></div>
+<div class="row toolbar"><a class="toSite" href="http://127.0.0.1:4281/" target="_blank" rel="noreferrer">打开网站 ↗</a><button id="import">读取备份</button><input id="upload" type="file" accept=".json,application/json" hidden><button id="issue">导出问题</button><button id="export" class="primary">备份进度</button></div></div>
+<div class="row apart status-line"><div id="counts" aria-live="polite"></div><small id="save-state"></small></div>
+<div class="bar" id="meter" role="progressbar" aria-label="已执行比例"><i></i></div>
+</div></header>
+<div class="grid"><aside><div class="row apart nav-label">验收模块 <small>已定结果 / 应测</small></div><nav id="modules"></nav></aside>
+<main>
+<details class="tips"><summary>先测 A01–A14，再按模块继续。点此查看测试约定和备份说明</summary>
+<ol id="instructions"></ol>
+<p>记录仅保存在当前浏览器和这个文件位置。每完成一组建议备份一次，改名、移动文件或换设备后可以读取 JSON 继续。网站与此清单互不交换数据。只在一个窗口中填写清单。</p>
+<div class="row"><a class="toSite" href="../行遇-离线体验.html" target="_blank" rel="noreferrer">离线体验 ↗</a><button id="full">导出全部记录</button><button id="print">打印当前筛选</button><button id="resume">继续第一项未测</button></div>
+</details>
+<div class="filters row"><select id="module-picker" aria-label="验收模块"></select>
+<input id="find" type="search" placeholder="搜编号、动作或预期，如 C05" aria-label="搜索所有用例">
+<select id="level" aria-label="优先级"><option value="">全部优先级</option><option>P0</option><option>P1</option><option>P2</option></select>
+<select id="mode" aria-label="测试环境"><option value="">全部环境</option></select>
+<select id="status" aria-label="状态筛选"><option value="">全部状态</option><option value="issues">需要跟进</option></select>
+<button id="reset">清筛选</button></div>
+<div class="title-line row apart"><h2 id="title"></h2><small id="total"></small></div>
+<div class="legend">〔〕内是可输入的原话。连续操作时，请先等上一轮回复。未测不计通过。</div>
+<p id="setup" class="setup"></p><div id="list"></div><p id="empty" hidden>没有匹配项。清除筛选或试试其他编号。</p>
+<div class="row apart final"><button id="back">回到顶部</button><button id="forward" class="primary"></button></div>
+<footer>仅供本机验收 · 请勿把真实个人信息、密钥或口令写入备注</footer>
+</main></div>
+<div id="msg" hidden role="status"></div>
+<script>
+'use strict'
+const db=/*__DATA__*/
+const $=id=>document.getElementById(id)
+const status=['未测','通过','失败','阻塞','不适用','待复测','复测通过']
+const closed=s=>['通过','失败','复测通过'].includes(s)
+const issues=s=>['失败','阻塞','待复测'].includes(s)
+const good=s=>s==='通过'||s==='复测通过'
+const key='xingyu-manual-'+db.id
+const state={records:{},group:'A'}
+let storageOK=true,visible=[],toastTimer
+function toast(msg){$('msg').hidden=false;$('msg').textContent=msg;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('msg').hidden=true},2900)}
+const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
+const row=id=>state.records[id]||{status:status[0],note:'',at:''}
+const group=k=>db.groups.find(g=>g.letter===k)
+const recs=k=>db.cases.filter(c=>!k||c.group===k)
+const checkData=obj=>{
+ if(!obj||obj.version!==db.id||typeof obj.records!=='object'||!obj.records||Array.isArray(obj.records))throw Error()
+ const rows={}
+ for(const [id,v] of Object.entries(obj.records)){
+  if(!db.cases.some(x=>x.id===id)||!v||!status.includes(v.status)||typeof v.note!=='string'||v.note.length>4000||v.at&&(!Number.isFinite(Date.parse(v.at))||typeof v.at!=='string'))throw Error()
+  rows[id]={status:v.status,note:v.note,at:v.at||''}
+ }
+ return rows
+}
+function save(){
+ const pack={version:db.id,group:state.group,records:state.records}
+ try {localStorage.setItem(key,JSON.stringify(pack));storageOK=true}catch{storageOK=false}
+ $('save-state').className=storageOK?'':'warn'
+ $('save-state').textContent=storageOK?'仅在此浏览器保存 · 建议定期备份':'本次无法本地保存，请先备份进度'
+}
+function load(){
+ try{const raw=localStorage.getItem(key);if(raw){const d=JSON.parse(raw);state.records=checkData(d);state.group=group(d.group)?d.group:d.group===''?'':'A'}}
+ catch{storageOK=false}
+ if(storageOK)save()
+ else{$('save-state').className='warn';$('save-state').textContent='无法读取本地记录，请用备份恢复'}
+}
+function stats(rows){
+ const values=rows.map(v=>row(v.id).status)
+ const count=x=>values.filter(s=>s===x).length
+ return {done:values.filter(closed).length,all:rows.length-count('不适用'),pass:values.filter(good).length,fail:count('失败'),wait:count('待复测'),hold:count('阻塞'),new:count('未测'),na:count('不适用')}
+}
+const labels=[{letter:'',name:'全部模块'},...db.groups]
+function progress(){
+ const t=stats(db.cases)
+ $('counts').innerHTML='<b>已定结果 '+t.done+' / '+t.all+'</b><span class="pass">通过 '+t.pass+'</span><span class="fail">失败 '+t.fail+'</span><span>未测 '+t.new+'</span><span>阻塞 '+t.hold+'</span><span>待复测 '+t.wait+'</span><span>不适用 '+t.na+'</span>'
+ const percent=t.all?Math.round(100*t.done/t.all):0
+ $('meter').firstElementChild.style.width=percent+'%'
+ $('meter').setAttribute('aria-valuenow',percent)
+ for(const btn of $('modules').children){
+   const g=btn.dataset.id,sg=stats(recs(g))
+   btn.setAttribute('aria-current',g===state.group?'true':'false')
+   btn.querySelector('small').textContent=sg.done+'/'+sg.all
+ }
+ $('module-picker').value=state.group
+}
+function filters(){
+ const term=$('find').value.trim().toLowerCase(),priority=$('level').value,mode=$('mode').value,f=$('status').value
+ return db.cases.filter(c=>{
+  const x=row(c.id)
+  return (term||!state.group||c.group===state.group)&&(!priority||priority===c.priority)&&(!mode||mode===c.mode)&&(!term||[c.id,c.title,c.action,c.want,x.note,group(c.group).name].join(' ').toLowerCase().includes(term))&&(!f||(f==='issues'?issues(x.status):f===x.status))
+ })
+}
+function tile(c){
+ const {id,title,mode,priority,action,want}=c,entry=row(id),s=entry.status
+ const copies=Array.from(action.matchAll(/〔([^〕]+)〕/g),x=>x[1])
+ const btns=copies.map((v,i)=>'<button type="button" class="copy" data-copy="'+esc(v)+'" title="'+esc(v)+'">复制'+(copies.length>1?'第'+(i+1)+'句':'输入')+' · '+esc(v.length>13?v.slice(0,13)+'…':v)+'</button>').join('')
+ return '<article id="test-'+id+'" data-case="'+id+'" class="'+(issues(s)?'problem':good(s)?'checked':'')+'"><div class="row apart topline"><div class="test-head"><span class="code">'+id+'</span><h3>'+esc(title)+'</h3></div><div class="marks"><span class="level '+priority.toLowerCase()+'">'+priority+'</span><span class="mode '+(mode==='北邮额度'?'money':'')+'">'+esc(mode)+'</span></div></div>'+
+ '<div class="steps"><b class="label">怎么测</b><div><p>'+esc(action)+'</p>'+(btns?'<div class="say">'+btns+'</div>':'')+'</div><b class="label">通过标准</b><p>'+esc(want)+'</p></div>'+
+ '<div class="row controls"><button class="good" data-set="通过" aria-label="'+id+' 通过" aria-pressed="'+good(s)+'">✓ 通过</button><button class="bad" data-set="失败" aria-label="'+id+' 失败" aria-pressed="'+(s==='失败')+'">× 失败</button><select aria-label="'+id+' 结果">'+status.map(v=>'<option'+(v===s?' selected':'')+'>'+v+'</option>').join('')+'</select><button class="open-note" aria-expanded="'+!!(entry.note||issues(s))+'">备注</button><button class="next" title="跳至下一项">下一项 ↓</button></div>'+
+ '<div class="note"'+(entry.note||issues(s)?'':' hidden')+'><textarea aria-label="'+id+' 实际结果与备注" maxlength="4000" placeholder="实际表现 / 复现步骤 / 浏览器和设备 / 截图编号（不填口令或个人信息）">'+esc(entry.note)+'</textarea><small>失败复测后请保留原记录，并在下拉框选「复测通过」。</small></div><div class="print-only">'+esc(s)+'　'+esc(entry.note||'记录 ____________________________________________')+'</div></article>'
+}
+function draw(){
+ visible=filters()
+ const g=$('find').value.trim()?null:group(state.group)
+ $('title').textContent=g?g.letter+'　'+g.name:$('find').value.trim()?'跨模块搜索':'全部模块'
+ $('total').textContent='当前显示 '+visible.length+' 项'
+ $('setup').textContent=g?g.setup:'按每组起始条件执行。筛选可能隐藏上一项，必要时按编号还原。'
+ let prev=''
+ $('list').innerHTML=visible.map(c=>{
+  let head=''
+  if(!g&&prev!==c.group){
+   const part=group(c.group)
+   head='<div class="group-head"><h2>'+c.group+'　'+esc(part.name)+'</h2><p>'+esc(part.setup)+'</p></div>'
+   prev=c.group
+  }
+  return head+tile(c)
+ }).join('')
+ $('empty').hidden=!!visible.length
+ $('forward').textContent=g&&db.groups.at(-1)!==g?'下一模块 →':'继续未测项目 →'
+ progress()
+}
+function navigate(code,resetFilters=false){
+ state.group=code;$('find').value=''
+ if(resetFilters)for(const id of ['mode','status','level'])$(id).value=''
+ save();draw();window.scrollTo(0,0)
+}
+function jump(id){
+ let el=$('test-'+id)
+ if(!el){
+  const c=db.cases.find(v=>v.id===id)
+  if(!c)return
+  navigate(c.group,true)
+  el=$('test-'+id)
+ }
+ el.scrollIntoView({block:'start'})
+ el.classList.remove('changed')
+ requestAnimationFrame(()=>el.classList.add('changed'))
+}
+function resume(){
+ const target=db.cases.find(x=>row(x.id).status==='未测')||db.cases.find(x=>issues(row(x.id).status))
+ if(target)jump(target.id)
+ else toast('没有未测或需跟进的项目。建议导出全部记录。')
+}
+function forward(){
+ const g=group(state.group)
+ if(!g||$('find').value.trim())return resume()
+ const following=db.groups.slice(db.groups.indexOf(g)+1)
+ const n=following.find(h=>db.cases.some(c=>h.letter===c.group&&(!opens()||eligible(c))))
+ if(n)navigate(n.letter)
+ else resume()
+}
+function opens(){return $('status').value||$('level').value||$('mode').value}
+function eligible(c){
+ const statusFilter=$('status').value,s=row(c.id).status
+ return (!$('level').value||c.priority===$('level').value)&&(!$('mode').value||c.mode===$('mode').value)&&(!statusFilter||(statusFilter==='issues'?issues(s):statusFilter===s))
+}
+function mark(el,value){
+ const id=el.dataset.case
+ const prior=row(id)
+ if(value==='通过'&&['失败','待复测'].includes(prior.status))value='复测通过'
+ state.records[id]={...prior,status:value,at:new Date().toISOString()}
+ el.querySelector('select').value=value
+ el.querySelector('.good').setAttribute('aria-pressed',String(good(value)))
+ el.querySelector('.bad').setAttribute('aria-pressed',String(value==='失败'))
+ el.className=issues(value)?'problem':good(value)?'checked':''
+ if(issues(value)){
+  el.querySelector('.note').hidden=false
+  el.querySelector('.open-note').setAttribute('aria-expanded','true')
+ }
+ el.querySelector('.print-only').textContent=value+'　'+(prior.note||'记录 ___________________________________')
+ progress();save()
+ if($('status').value&&!eligible(db.cases.find(c=>c.id===id)))toast(id+' 已记录，点下一项或重新筛选后更新列表')
+}
+async function copy(value){
+ try{await navigator.clipboard.writeText(value)}
+ catch{
+  const t=document.createElement('textarea')
+  t.value=value;document.body.append(t);t.select()
+  const ok=document.execCommand('copy');t.remove()
+  if(!ok){window.prompt('请手动复制这句',value);return}
+ }
+ toast('已复制，可以回到行遇粘贴')
+}
+
+function download(name,body,mime){
+ const a=document.createElement('a')
+ const link=URL.createObjectURL(new Blob([body],{type:mime}))
+ a.href=link;a.download='行遇-'+name+'-'+new Date(Date.now()+8*3600000).toISOString().slice(0,19).replace(/[-:T]/g,'')+(mime.startsWith('application')?'.json':'.txt')
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(link),5000)
+}
+function exportRows(onlyProblems){
+ const set=db.cases.filter(c=>!onlyProblems||issues(row(c.id).status))
+ if(!set.length){toast('目前没有失败、阻塞或待复测的项目');return}
+ const t=stats(db.cases)
+ const top=[db.title+'　'+db.id,new Date().toLocaleString('zh-CN'),'全部 '+db.cases.length+' 项　通过 '+t.pass+'　失败 '+t.fail+'　未测 '+t.new+'　阻塞 '+t.hold+'　待复测 '+t.wait+'　不适用 '+t.na,onlyProblems?'需跟进 '+set.length+' 项':'全部记录','']
+ for(const c of set){const r=row(c.id)
+  top.push(c.id+'　'+c.title+'　'+r.status+'　'+c.priority+'　'+c.mode,'准备　'+group(c.group).setup,'操作　'+c.action,'预期　'+c.want,'记录　'+(r.note||'未填写')+(r.at?'　'+new Date(r.at).toLocaleString('zh-CN'):''),'')
+ }
+ download(onlyProblems?'需跟进':'全部记录','\uFEFF'+top.join('\r\n'),'text/plain;charset=utf-8')
+}
+function init(){
+ load()
+ $('instructions').innerHTML=db.notes.map(t=>'<li>'+esc(t)+'</li>').join('')+'<li>进度条把通过、复测通过和失败计作已定结果。不适用从应测中扣除，未测、阻塞和待复测仍需跟进。筛选后点下一项可刷新列表。</li>'
+ $('modules').innerHTML=labels.map(g=>'<button data-id="'+g.letter+'"><em>'+(g.letter||'∑')+'</em><span>'+esc(g.name)+'</span><small></small></button>').join('')
+ labels.forEach(g=>$('module-picker').add(new Option((g.letter?g.letter+' · ':'')+g.name,g.letter)))
+ status.forEach(v=>$('status').add(new Option(v,v)))
+ for(const k of new Set(db.cases.map(c=>c.mode)))$('mode').add(new Option(k,k))
+ $('modules').onclick=e=>{const b=e.target.closest('button');if(b)navigate(b.dataset.id)}
+ $('module-picker').onchange=e=>navigate(e.target.value)
+ $('reset').onclick=()=>navigate(state.group,true)
+ for(const k of ['level','mode','status'])$(k).onchange=()=>{draw();$('title').scrollIntoView({block:'start'})}
+ $('find').oninput=()=>{draw();if($('title').getBoundingClientRect().top<0)$('title').scrollIntoView({block:'start'})}
+ $('back').onclick=()=>window.scrollTo(0,0)
+ $('resume').onclick=resume
+ $('forward').onclick=forward
+ $('list').onclick=e=>{
+  const b=e.target.closest('button'),el=b?.closest('article')
+  if(!b||!el)return
+  if(b.dataset.copy)return copy(b.dataset.copy)
+  if(b.dataset.set)return mark(el,b.dataset.set)
+  if(b.classList.contains('open-note')){
+   const n=el.querySelector('.note');n.hidden=!n.hidden
+   b.setAttribute('aria-expanded',String(!n.hidden))
+   if(!n.hidden)n.querySelector('textarea').focus()
+  }
+  if(b.classList.contains('next')){
+   const id=el.dataset.case
+   const prev=visible.findIndex(x=>x.id===id)
+   const remaining=visible.slice(prev+1)
+   if($('status').value)draw()
+   const next=remaining.find(c=>visible.includes(c))
+   if(next)jump(next.id)
+   else forward()
+  }
+ }
+ $('list').onchange=e=>{if(e.target.matches('select'))mark(e.target.closest('article'),e.target.value)}
+ $('list').oninput=e=>{
+  if(!e.target.matches('textarea'))return
+  const el=e.target.closest('article'),id=el.dataset.case
+  state.records[id]={...row(id),note:e.target.value,at:new Date().toISOString()}
+  el.querySelector('.print-only').textContent=row(id).status+'　'+row(id).note
+  save()
+ }
+ $('export').onclick=()=>download('进度备份',JSON.stringify({version:db.id,group:state.group,records:state.records},null,2),'application/json')
+ $('issue').onclick=()=>exportRows(true)
+ $('full').onclick=()=>exportRows(false)
+ $('print').onclick=()=>{draw();window.print()}
+ $('import').onclick=()=>$('upload').click()
+ $('upload').onchange=async e=>{
+  const f=e.target.files[0];e.target.value=''
+  if(!f)return
+  try{
+   if(f.size>6000000)throw Error()
+   const d=JSON.parse(await f.text()), rows=checkData(d)
+   const ids=Object.keys(rows)
+   if(!ids.length){toast('这份备份还没有记录');return}
+   const conflict=ids.filter(k=>state.records[k]&&(row(k).status!==rows[k].status||row(k).note!==rows[k].note))
+   const chooseNew=!conflict.length||confirm('发现 '+conflict.length+' 条与本机不同的记录。点「确定」采用备份里的记录。点「取消」仅补充本机还没有的编号。')
+   for(const id of ids)if(chooseNew||!state.records[id])state.records[id]=rows[id]
+   navigate(group(d.group)?d.group:state.group,true);toast('读取完成，共合并 '+(ids.length-(chooseNew?0:conflict.length))+' 条记录')
+  }catch{toast('无法读取，请选择同版本验收页导出的 JSON 备份。原记录保留。')}
+ }
+ draw()
+}
+init()
+</script></body></html>

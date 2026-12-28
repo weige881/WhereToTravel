@@ -1,0 +1,33 @@
+{
+  "name": "where-to-travel",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "行遇 · 从一句话开始的北京出行助手",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/main.mjs",
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build && node scripts/build-offline.mjs",
+    "offline": "node scripts/build-offline.mjs",
+    "test": "node --disable-warning=ExperimentalWarning --test --test-isolation=none tests/*.test.mjs",
+    "evaluate": "node scripts/evaluate.mjs",
+    "check": "npm run evaluate && npm test && npm run build"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "lucide-react": "^0.562.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.1",
+    "esbuild": "0.28.2",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0"
+  }
+}

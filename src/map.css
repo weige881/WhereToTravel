@@ -1,0 +1,182 @@
+.journey-map {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100px;
+  background: #e6eee5;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  flex: 1;
+}
+.journey-map.drag {
+  cursor: grabbing;
+}
+.journey-map .map-tile {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+.street-name {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: #7b8183;
+  text-shadow:
+    1px 1px #fff,
+    -1px -1px #fff,
+    1px -1px #fff,
+    -1px 1px #fff;
+  font-size: 12px;
+  white-space: nowrap;
+  line-height: 1;
+  pointer-events: none;
+}
+.street-name.kind-2 {
+  color: #4389ac;
+  font-size: 13px;
+  letter-spacing: 0.15em;
+}
+.street-name.kind-1 {
+  color: #7f8678;
+  font-size: 13px;
+}
+.trace {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.pin-wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.pin-wrap.selected {
+  z-index: 3;
+}
+.map-marker,
+.marker-label {
+  position: absolute;
+  transform: translate(-50%, -50%) !important;
+  pointer-events: auto;
+}
+.map-marker {
+  background: var(--accent);
+  border: 2.5px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px #303d3c36;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  width: 31px;
+  height: 31px;
+  line-height: 1.1;
+}
+.map-marker.optional {
+  background: #637575;
+}
+.marker-label {
+  font-weight: 600;
+  user-select: none;
+  font-size: 12px;
+  white-space: nowrap;
+  text-shadow: 0 1px #fff;
+  background: white;
+  box-shadow: 0 1px 5px #17292922;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+.pin-wrap.selected .map-marker,
+.map-marker:hover {
+  background: #064d58;
+  box-shadow:
+    0 0 0 6px #1e705538,
+    0 2px 5px #193d3263;
+}
+.pin-wrap.selected .marker-label,
+.marker-label:hover {
+  background: #084e56;
+  color: #fff;
+  text-shadow: none;
+}
+.map-buttons,
+.map-ctrl {
+  position: absolute;
+  right: 14px;
+  z-index: 5;
+  box-shadow: 0 1px 9px #12373024;
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.map-buttons {
+  bottom: 32px;
+  display: grid;
+}
+.map-buttons button,
+.map-ctrl {
+  width: 32px;
+  height: 33px;
+  color: #455350;
+}
+.map-ctrl.expand {
+  top: 14px;
+}
+.map-buttons svg {
+  width: 17px;
+}
+.map-buttons button + button {
+  border-top: 1px solid var(--line);
+}
+.map-buttons button:hover,
+.map-ctrl:hover {
+  color: var(--jade);
+  background: #eaf8f4;
+}
+.scale {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  text-align: center;
+  border: solid #5b6868;
+  border-width: 0 1px 2px;
+  color: #465657;
+  background: #fff9;
+  white-space: nowrap;
+  font-size: 11px;
+  z-index: 4;
+}
+.attribution {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background: #fffc;
+  color: #526469;
+  line-height: 18px;
+  font-size: 10px;
+  z-index: 5;
+  padding: 0 6px;
+}
+.attribution a {
+  color: inherit;
+}
+.map-info {
+  position: absolute;
+  bottom: 36px;
+  left: 18px;
+  max-width: min(360px, 70%);
+  background: #fff;
+  box-shadow: var(--shadow);
+  padding: 12px 16px;
+  border-radius: 13px;
+  font-size: 14px;
+  z-index: 5;
+}
+.map-info span {
+  display: block;
+  font-size: 13px;
+  color: var(--dim);
+  margin-top: 4px;
+  line-height: 1.6;
+}

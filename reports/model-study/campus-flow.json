@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-27T08:33:07.500Z",
+  "model": "qwen4-35b-a3b",
+  "results": [
+    {
+      "label": "clarify",
+      "kind": "question",
+      "tool": null,
+      "modelActive": false,
+      "taskPassed": true,
+      "ms": 15055,
+      "tokens": 0
+    },
+    {
+      "label": "parents",
+      "kind": "recommend",
+      "tool": "clarify",
+      "modelActive": true,
+      "taskPassed": false,
+      "ms": 5536,
+      "tokens": 3626
+    },
+    {
+      "label": "plan",
+      "kind": "plan",
+      "tool": "plan_day",
+      "modelActive": true,
+      "taskPassed": true,
+      "ms": 3793,
+      "tokens": 3903
+    },
+    {
+      "label": "reorder",
+      "kind": "plan",
+      "tool": "change_day",
+      "modelActive": true,
+      "taskPassed": true,
+      "ms": 5860,
+      "tokens": 4274
+    },
+    {
+      "label": "consent",
+      "kind": "consult",
+      "tool": "prepare_consent",
+      "modelActive": true,
+      "taskPassed": true,
+      "ms": 8545,
+      "tokens": 4124
+    },
+    {
+      "label": "solo",
+      "kind": "recommend",
+      "tool": "recommend",
+      "modelActive": true,
+      "taskPassed": false,
+      "ms": 5657,
+      "tokens": 3808
+    },
+    {
+      "label": "rain",
+      "kind": "plan",
+      "tool": "plan_day",
+      "modelActive": true,
+      "taskPassed": true,
+      "ms": 3978,
+      "tokens": 4020
+    },
+    {
+      "label": "tool-roundtrip",
+      "model": "qwen4-35b-a3b",
+      "validCall": true,
+      "taskPassed": true,
+      "ms": 3965,
+      "tokens": 743
+    },
+    {
+      "label": "tool-roundtrip",
+      "model": "deepseek-v4.1-flash-1214",
+      "validCall": true,
+      "taskPassed": true,
+      "ms": 4670,
+      "tokens": 999
+    }
+  ]
+}

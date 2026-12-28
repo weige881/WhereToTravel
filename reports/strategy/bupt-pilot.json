@@ -1,0 +1,165 @@
+{
+  "phase": "pilot",
+  "promptHash": "dd17888192b79080041865088404446219dbe1e38968ebf8a8957f1ee84443c7",
+  "at": "2026-12-27T14:39:39.615Z",
+  "model": "qwen4-35b-a3b",
+  "effort": "low",
+  "version": "synthetic-beijing-dialogue",
+  "calls": 7,
+  "received": 7,
+  "passed": 5,
+  "tokens": 7656,
+  "rows": [
+    {
+      "index": 0,
+      "text": "我好累",
+      "expect": "ask:need",
+      "actual": "ask",
+      "slot": "need",
+      "focus": null,
+      "pass": true,
+      "body": "这么累还想着挪动一下，先喘口气，不急着定。\n是想找个地方坐着歇歇，还是出去走走换换脑子？",
+      "goals": [],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 1917,
+        "tokens": 1235,
+        "usedVoice": true,
+        "usedQuestion": true
+      }
+    },
+    {
+      "index": 0,
+      "text": "站了一天了，只想坐一会儿",
+      "expect": "ask:origin",
+      "actual": "ask",
+      "slot": "origin",
+      "focus": null,
+      "pass": true,
+      "body": "站了一整天，这会儿只想找个地方踏实坐下，不折腾。\n从哪一带出发方便？说个地铁站就行，也可以先跳过。",
+      "goals": [
+        "sit",
+        "quiet"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 1149,
+        "tokens": 972,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 0,
+      "text": "在北邮，想看看水",
+      "expect": "recommend:moon",
+      "actual": "recommend",
+      "focus": "moon",
+      "pass": true,
+      "body": "想看水的心思挺实在，找个能坐着慢慢待会儿的地方就好，不赶时间。\n我想到一个地方，小月河·蓟门桥。从北邮西土城校区到这儿直线约 800 米。从蓟门桥往北，沿西土城水边走五分钟。看到能坐的地方就停，原路回来。",
+      "goals": [
+        "water",
+        "sit",
+        "quiet"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 3186,
+        "tokens": 1178,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 1,
+      "text": "有点累，脑子里一直是工作的事",
+      "expect": "ask",
+      "actual": "ask",
+      "slot": "scene",
+      "focus": null,
+      "pass": true,
+      "body": "脑子一直转着的时候，能坐着发会儿呆就算缓过来了。\n这会儿是想听听水声，还是找条有树荫的小路走走？",
+      "goals": [],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 4194,
+        "tokens": 1274,
+        "usedVoice": true,
+        "usedQuestion": true
+      }
+    },
+    {
+      "index": 1,
+      "text": "想去树下发会儿呆，别太吵",
+      "expect": "recommend",
+      "actual": "ask",
+      "slot": "origin",
+      "focus": null,
+      "pass": false,
+      "body": "想找个树荫底下安静待着，这念头挺实在的，不吵就好。\n从哪一带出发方便？说个地铁站就行，也可以先跳过。",
+      "goals": [
+        "green",
+        "quiet",
+        "sit"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 1316,
+        "tokens": 973,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 2,
+      "text": "不想出去，别劝我了，我只想聊聊",
+      "expect": "listen",
+      "actual": "listen",
+      "focus": null,
+      "pass": true,
+      "body": "行，那就不聊出门的事，你想说什么我都在这儿听着。",
+      "goals": [],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 1736,
+        "tokens": 909,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 3,
+      "text": "我在国贸，想去河边走几步，别问了",
+      "expect": "recommend:river",
+      "actual": "recommend",
+      "focus": "chaoyang",
+      "pass": false,
+      "body": "明白，不绕弯子，这趟就图在水边吹吹风、走两步。\n我想到一个地方，朝阳公园·西岸。从国贸到这儿直线约 4.1 公里。可以带本书，也可以跟朋友分一些零食。午后沿着湖岸找一处合适的树荫。",
+      "goals": [
+        "water",
+        "walk"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 1555,
+        "tokens": 1115,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    }
+  ]
+}

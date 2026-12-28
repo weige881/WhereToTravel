@@ -1,0 +1,356 @@
+{
+  "version": "1.1",
+  "date": "2026-12-27T08:22:08+00:00",
+  "profile": "fast",
+  "catalogue": [
+    {
+      "id": "deepseek-v4-flash",
+      "mode": "chat",
+      "max_input_tokens": 245760,
+      "max_output_tokens": 16384
+    },
+    {
+      "id": "bge-large-zh-v1.5"
+    },
+    {
+      "id": "bge-m3"
+    },
+    {
+      "id": "bge-reranker-large"
+    },
+    {
+      "id": "bge-reranker-v2-m3"
+    },
+    {
+      "id": "deepseek-v4.1-flash",
+      "max_input_tokens": 524288,
+      "max_output_tokens": 16384
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "max_input_tokens": 507904,
+      "max_output_tokens": 16384
+    },
+    {
+      "id": "embeddinggemma-2-test"
+    },
+    {
+      "id": "glm-5.3-flash-test",
+      "max_input_tokens": 245760,
+      "max_output_tokens": 16384
+    },
+    {
+      "id": "hs-embed-1-test"
+    },
+    {
+      "id": "hs-rerank-1-test"
+    },
+    {
+      "id": "qwen3.6-35b-a3b",
+      "max_input_tokens": 245760,
+      "max_output_tokens": 16384
+    },
+    {
+      "id": "qwen3.8-27b",
+      "max_input_tokens": 245760,
+      "max_output_tokens": 16384
+    },
+    {
+      "id": "qwen4-35b-a3b",
+      "max_input_tokens": 1032192,
+      "max_output_tokens": 16384
+    }
+  ],
+  "temperature": 0.2,
+  "max_tokens": 1024,
+  "trials": [
+    {
+      "id": "qwen4-35b-a3b",
+      "task": "slots",
+      "ms": 1330,
+      "http": 200,
+      "pass": true,
+      "native": true,
+      "args": true,
+      "reasoning_observed": false,
+      "status": "tool_calls",
+      "name_ok": true,
+      "prompt_tokens": 616,
+      "completion_tokens": 68,
+      "total_tokens": 684,
+      "thinking_tokens": 0
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "task": "slots",
+      "ms": 2027,
+      "http": 200,
+      "pass": true,
+      "native": true,
+      "args": true,
+      "reasoning_observed": true,
+      "status": "tool_calls",
+      "name_ok": true,
+      "prompt_tokens": 709,
+      "completion_tokens": 137,
+      "total_tokens": 846,
+      "thinking_tokens": 44
+    },
+    {
+      "id": "deepseek-v4-flash",
+      "task": "slots",
+      "ms": 4241,
+      "http": 200,
+      "pass": true,
+      "native": true,
+      "args": true,
+      "reasoning_observed": true,
+      "status": "tool_calls",
+      "name_ok": true,
+      "prompt_tokens": 693,
+      "completion_tokens": 157,
+      "total_tokens": 850,
+      "thinking_tokens": 0
+    },
+    {
+      "id": "qwen4-35b-a3b",
+      "task": "guide",
+      "ms": 1855,
+      "http": 200,
+      "pass": true,
+      "native": true,
+      "args": true,
+      "reasoning_observed": false,
+      "status": "tool_calls",
+      "name_ok": true,
+      "prompt_tokens": 597,
+      "completion_tokens": 27,
+      "total_tokens": 624,
+      "thinking_tokens": 0
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "task": "guide",
+      "ms": 1342,
+      "http": 200,
+      "pass": true,
+      "native": true,
+      "args": true,
+      "reasoning_observed": true,
+      "status": "tool_calls",
+      "name_ok": true,
+      "prompt_tokens": 692,
+      "completion_tokens": 91,
+      "total_tokens": 783,
+      "thinking_tokens": 52
+    },
+    {
+      "id": "deepseek-v4-flash",
+      "task": "guide",
+      "ms": 8755,
+      "http": 200,
+      "pass": true,
+      "native": true,
+      "args": true,
+      "reasoning_observed": true,
+      "status": "tool_calls",
+      "name_ok": true,
+      "prompt_tokens": 676,
+      "completion_tokens": 191,
+      "total_tokens": 867,
+      "thinking_tokens": 0
+    },
+    {
+      "id": "qwen4-35b-a3b",
+      "task": "consent",
+      "ms": 1305,
+      "http": 200,
+      "pass": true,
+      "native": true,
+      "args": true,
+      "reasoning_observed": false,
+      "status": "tool_calls",
+      "name_ok": true,
+      "prompt_tokens": 614,
+      "completion_tokens": 40,
+      "total_tokens": 654,
+      "thinking_tokens": 0
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "task": "consent",
+      "ms": 861,
+      "http": 200,
+      "pass": true,
+      "native": true,
+      "args": true,
+      "reasoning_observed": true,
+      "status": "tool_calls",
+      "name_ok": true,
+      "prompt_tokens": 705,
+      "completion_tokens": 125,
+      "total_tokens": 830,
+      "thinking_tokens": 68
+    },
+    {
+      "id": "deepseek-v4-flash",
+      "task": "consent",
+      "ms": 4588,
+      "http": 200,
+      "pass": true,
+      "native": true,
+      "args": true,
+      "reasoning_observed": true,
+      "status": "tool_calls",
+      "name_ok": true,
+      "prompt_tokens": 689,
+      "completion_tokens": 149,
+      "total_tokens": 838,
+      "thinking_tokens": 0
+    },
+    {
+      "id": "qwen4-35b-a3b",
+      "task": "edit",
+      "ms": 1254,
+      "http": 200,
+      "pass": false,
+      "native": true,
+      "args": false,
+      "reasoning_observed": false,
+      "status": "tool_calls",
+      "name_ok": true,
+      "prompt_tokens": 621,
+      "completion_tokens": 38,
+      "total_tokens": 659,
+      "thinking_tokens": 0
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "task": "edit",
+      "ms": 1412,
+      "http": 200,
+      "pass": true,
+      "native": true,
+      "args": true,
+      "reasoning_observed": true,
+      "status": "tool_calls",
+      "name_ok": true,
+      "prompt_tokens": 715,
+      "completion_tokens": 114,
+      "total_tokens": 829,
+      "thinking_tokens": 62
+    },
+    {
+      "id": "deepseek-v4-flash",
+      "task": "edit",
+      "ms": 5036,
+      "http": 200,
+      "pass": true,
+      "native": true,
+      "args": true,
+      "reasoning_observed": true,
+      "status": "tool_calls",
+      "name_ok": true,
+      "prompt_tokens": 699,
+      "completion_tokens": 139,
+      "total_tokens": 838,
+      "thinking_tokens": 0
+    },
+    {
+      "id": "qwen4-35b-a3b",
+      "task": "schedule",
+      "ms": 385,
+      "http": 200,
+      "pass": false,
+      "native": false,
+      "args": false,
+      "reasoning_observed": false,
+      "status": "stop",
+      "strict": true,
+      "prompt_tokens": 176,
+      "completion_tokens": 14,
+      "total_tokens": 190,
+      "thinking_tokens": 0
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "task": "schedule",
+      "ms": 4342,
+      "http": 200,
+      "pass": true,
+      "native": false,
+      "args": false,
+      "reasoning_observed": true,
+      "status": "stop",
+      "strict": true,
+      "prompt_tokens": 161,
+      "completion_tokens": 868,
+      "total_tokens": 1029,
+      "thinking_tokens": 854
+    },
+    {
+      "id": "deepseek-v4-flash",
+      "task": "schedule",
+      "ms": 31548,
+      "http": 200,
+      "pass": true,
+      "native": false,
+      "args": false,
+      "reasoning_observed": true,
+      "status": "stop",
+      "strict": true,
+      "prompt_tokens": 135,
+      "completion_tokens": 917,
+      "total_tokens": 1052,
+      "thinking_tokens": 0
+    },
+    {
+      "id": "qwen4-35b-a3b",
+      "task": "tradeoff",
+      "ms": 1091,
+      "http": 200,
+      "pass": false,
+      "native": false,
+      "args": false,
+      "reasoning_observed": false,
+      "status": "stop",
+      "strict": false,
+      "prompt_tokens": 177,
+      "completion_tokens": 17,
+      "total_tokens": 194,
+      "thinking_tokens": 0
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "task": "tradeoff",
+      "ms": 2002,
+      "http": 200,
+      "pass": true,
+      "native": false,
+      "args": false,
+      "reasoning_observed": true,
+      "status": "stop",
+      "strict": true,
+      "prompt_tokens": 171,
+      "completion_tokens": 214,
+      "total_tokens": 385,
+      "thinking_tokens": 203
+    },
+    {
+      "id": "deepseek-v4-flash",
+      "task": "tradeoff",
+      "ms": 7656,
+      "http": 200,
+      "pass": true,
+      "native": false,
+      "args": false,
+      "reasoning_observed": true,
+      "status": "stop",
+      "strict": true,
+      "prompt_tokens": 145,
+      "completion_tokens": 192,
+      "total_tokens": 337,
+      "thinking_tokens": 0
+    }
+  ]
+}

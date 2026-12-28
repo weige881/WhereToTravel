@@ -1,0 +1,252 @@
+{
+  "phase": "audit",
+  "promptHash": "99e052d9d1b968d5ecf8143c2eb73b1b3405aa32a7bb21d95071ecbd85c80a0b",
+  "at": "2026-12-27T17:51:26.794Z",
+  "model": "qwen4-35b-a3b",
+  "effort": "low",
+  "version": "synthetic-beijing-dialogue",
+  "calls": 11,
+  "received": 11,
+  "passed": 10,
+  "tokens": 12294,
+  "rows": [
+    {
+      "index": 0,
+      "text": "我好累",
+      "expect": "ask:need",
+      "actual": "ask",
+      "slot": "need",
+      "focus": null,
+      "pass": true,
+      "body": "嗯，累成这样，先不急着定去哪儿。\n这会儿是想找个地方坐坐，还是出去走走换换脑子？",
+      "goals": [],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 1387,
+        "tokens": 1138,
+        "usedVoice": true,
+        "usedQuestion": true
+      }
+    },
+    {
+      "index": 0,
+      "text": "站了一整天，只想坐着歇歇",
+      "expect": "ask:origin",
+      "actual": "ask",
+      "slot": "origin",
+      "focus": null,
+      "pass": true,
+      "body": "站了一整天，这会儿只想找个地方坐下。\n从哪一带出发方便？说个地铁站就行，也可以先跳过。",
+      "goals": [
+        "sit"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 946,
+        "tokens": 1126,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 0,
+      "text": "从北邮西土城校区出发，想在水边就好",
+      "expect": "recommend:moon",
+      "actual": "recommend",
+      "focus": "moon",
+      "pass": true,
+      "body": "西土城过去不算远，水边这个方向听着就松快。\n去小月河·蓟门桥坐坐吧。从北邮西土城校区到这儿直线约 800 米。从蓟门桥往北，沿西土城水边走五分钟。看到能坐的地方就停，原路回来。",
+      "goals": [
+        "water",
+        "sit"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 625,
+        "tokens": 1025,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 1,
+      "text": "暂时不想找地方，我就想有人听我说说话",
+      "expect": "listen",
+      "actual": "listen",
+      "focus": null,
+      "pass": true,
+      "body": "我在呢，你慢慢说，不着急。",
+      "goals": [
+        "talk"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 1020,
+        "tokens": 1006,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 1,
+      "text": "最近都是考试，脑子里一直绷着",
+      "expect": "listen",
+      "actual": "listen",
+      "focus": null,
+      "pass": true,
+      "body": "一直绷着确实累，想说说就慢慢说。",
+      "goals": [
+        "talk"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 667,
+        "tokens": 991,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 2,
+      "text": "我在国贸，想去小河边吹吹风，别问了",
+      "expect": "recommend:river",
+      "actual": "recommend",
+      "focus": "river",
+      "pass": true,
+      "body": "嗯，不问，河边有风就好。\n可以试试亮马河·燕莎桥。从国贸到这儿直线约 4.4 公里。路就在水边，走累了随时折返。傍晚能看着楼里的灯一点点落进水面。",
+      "goals": [
+        "riverbank",
+        "water"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 971,
+        "tokens": 1000,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 3,
+      "text": "我在北邮沙河校区，想在附近看看水和鸟",
+      "expect": "recommend:shahe",
+      "actual": "recommend",
+      "focus": "shahe",
+      "pass": true,
+      "body": "有水的开阔地方，鸟也愿意来，慢慢找。\n可以试试沙河水库·观鸟公园。附近还没找到合适的，这处仍要走一段路。从北邮沙河校区到这儿直线约 4.2 公里。沙河水库南岸的公园有观鸟墙和廊架。带上望远镜，或者就听一会儿芦苇里的动静。",
+      "goals": [
+        "water",
+        "green",
+        "photo"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 2352,
+        "tokens": 1315,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 3,
+      "text": "还是只想步行五分钟以内",
+      "expect": "constraint",
+      "actual": "constraint",
+      "focus": null,
+      "pass": true,
+      "body": "沙河水库南岸的观鸟公园还需要转乘，按你现在的要求，附近没有我能确认合适的地方。累了就先在身边找个能歇脚的角落吧。",
+      "goals": [
+        "walk",
+        "water",
+        "green",
+        "photo"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 1359,
+        "tokens": 1233,
+        "usedVoice": false,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 4,
+      "text": "我今天特别累，想在树荫下坐坐，不要水边，不想再动脑了",
+      "expect": "recommend:dry",
+      "actual": "listen",
+      "focus": null,
+      "pass": false,
+      "body": "累到不想再选任何东西，那就找个树荫坐着，别的都不用管。",
+      "goals": [
+        "green",
+        "sit"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 898,
+        "tokens": 1063,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 5,
+      "text": "这周好累啊",
+      "expect": "ask:need",
+      "actual": "ask",
+      "slot": "need",
+      "focus": null,
+      "pass": true,
+      "body": "这周听着就把人耗干了，先不急着定去哪儿。\n这会儿更想找个地方坐着歇会儿，还是出去走走换换脑子？",
+      "goals": [],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 1424,
+        "tokens": 1203,
+        "usedVoice": true,
+        "usedQuestion": true
+      }
+    },
+    {
+      "index": 5,
+      "text": "想找个有人气的地方，不想一个人闷着",
+      "expect": "recommend:lively",
+      "actual": "recommend",
+      "focus": "xi",
+      "pass": true,
+      "body": "嗯，人多的地方待会儿，心里会松一点。\n我会选什刹海·后海北沿。从后海北沿往西慢慢走，走到想停的柳树旁就停，不用绕到酒吧街。",
+      "goals": [
+        "lively"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 1579,
+        "tokens": 1194,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    }
+  ]
+}

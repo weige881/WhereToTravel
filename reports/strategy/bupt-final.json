@@ -1,0 +1,251 @@
+{
+  "phase": "final",
+  "promptHash": "aff353a3bee4ab556d62369f88f81888c51b3acb8787750726dd65826890527b",
+  "at": "2026-12-27T17:01:07.848Z",
+  "model": "qwen4-35b-a3b",
+  "effort": "low",
+  "version": "synthetic-beijing-dialogue",
+  "calls": 11,
+  "received": 11,
+  "passed": 11,
+  "tokens": 12220,
+  "rows": [
+    {
+      "index": 0,
+      "text": "今天有点累",
+      "expect": "ask:need",
+      "actual": "ask",
+      "slot": "need",
+      "focus": null,
+      "pass": true,
+      "body": "嗯，累就先不急着定地方，我陪你慢慢想。\n这会儿是想找个地方坐着歇会儿，还是出去走走换换脑子？",
+      "goals": [],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 1339,
+        "tokens": 998,
+        "usedVoice": true,
+        "usedQuestion": true
+      }
+    },
+    {
+      "index": 0,
+      "text": "更想把脑子里的事放一放，走两步吧",
+      "expect": "ask:scene",
+      "actual": "ask",
+      "slot": "scene",
+      "focus": null,
+      "pass": true,
+      "body": "脑子里塞着事的时候，走两步确实比坐着松快些。\n现在更想听听水声，还是躲进有树荫的小路？",
+      "goals": [
+        "walk"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 1578,
+        "tokens": 1107,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 0,
+      "text": "有树荫的那种，别去水边",
+      "expect": "recommend:dry",
+      "actual": "recommend",
+      "focus": "ditan",
+      "pass": true,
+      "body": "树荫底下待着，确实比水边更让人松下来。\n我想到一个地方，地坛公园·古柏林。从西门向园内走，避开中轴，在外围古柏和树荫间慢慢走一小段就回头。",
+      "goals": [
+        "green",
+        "walk"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 1325,
+        "tokens": 1062,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 1,
+      "text": "好累啊，站了一整天",
+      "expect": "ask",
+      "actual": "ask",
+      "slot": "origin",
+      "focus": null,
+      "pass": true,
+      "body": "站了一整天，腿脚大概都不听使唤了。\n从哪一带出发方便？说个地铁站就行，也可以先跳过。",
+      "goals": [
+        "sit"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 1113,
+        "tokens": 1105,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 1,
+      "text": "西土城的北邮，河边坐一下就好",
+      "expect": "recommend:moon",
+      "actual": "recommend",
+      "focus": "moon",
+      "pass": true,
+      "body": "嗯，就坐着待一会儿，别的都不用赶。\n我想到一个地方，小月河·蓟门桥。从西土城到这儿直线约 800 米。从蓟门桥往北，沿西土城水边走五分钟。看到能坐的地方就停，原路回来。",
+      "goals": [
+        "riverbank",
+        "water",
+        "sit"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 2060,
+        "tokens": 1251,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 2,
+      "text": "今天不想出去，我能跟你说说话吗",
+      "expect": "listen",
+      "actual": "listen",
+      "focus": null,
+      "pass": true,
+      "body": "当然可以，想说什么就说，我在这儿听着。",
+      "goals": [
+        "talk"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 602,
+        "tokens": 986,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 2,
+      "text": "最近全是考试，觉得自己已经很努力了",
+      "expect": "listen",
+      "actual": "listen",
+      "focus": null,
+      "pass": true,
+      "body": "连着考这么久，人是会被掏空的，先歇会儿。",
+      "goals": [
+        "talk"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 518,
+        "tokens": 969,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 3,
+      "text": "北京下雨，我陪妈妈，想在室内看看展",
+      "expect": "recommend:art",
+      "actual": "recommend",
+      "focus": "art",
+      "pass": true,
+      "body": "下雨天陪妈妈看展，节奏可以慢一些。\n我想到一个地方，中国美术馆。不用看懂整场展览。找一幅第一眼喜欢的作品，看看它让你想起了什么。",
+      "goals": [
+        "indoor",
+        "art"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 1443,
+        "tokens": 1208,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 4,
+      "text": "我在亮马桥，想河边看夜色，直接给一个",
+      "expect": "recommend:river",
+      "actual": "recommend",
+      "focus": "river",
+      "pass": true,
+      "body": "好，就照河边夜色这个来，马上给你指个地方。\n我想到一个地方，亮马河·燕莎桥。从亮马桥到这儿直线约 200 米。路就在水边，走累了随时折返。傍晚能看着楼里的灯一点点落进水面。",
+      "goals": [
+        "riverbank",
+        "water",
+        "nightlife"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 4184,
+        "tokens": 1088,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 5,
+      "text": "我好累，不想选了，你定吧",
+      "expect": "recommend",
+      "actual": "recommend",
+      "focus": "bamboo",
+      "pass": true,
+      "body": "那就先不挑了，缓一缓再说也行。\n我想到一个地方，紫竹院公园。从东门进去，沿近侧湖岸找树荫。看到喜欢的倒影就停，不用走完三座湖。",
+      "goals": [],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 3341,
+        "tokens": 1120,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 6,
+      "text": "周六从北邮出发，和同学去北京老街逛吃，排个半天路线",
+      "expect": "plan",
+      "actual": "plan",
+      "focus": "qian",
+      "pass": true,
+      "body": "几个人一起逛吃，脚步慢些反而待得住。只去前门·鲜鱼口就好。预计 12:30 结束，途中留了调整的余地。",
+      "goals": [
+        "local",
+        "food"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 2742,
+        "tokens": 1326,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    }
+  ]
+}

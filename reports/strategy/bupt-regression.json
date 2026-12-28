@@ -1,0 +1,78 @@
+{
+  "phase": "regression",
+  "promptHash": "99e052d9d1b968d5ecf8143c2eb73b1b3405aa32a7bb21d95071ecbd85c80a0b",
+  "at": "2026-12-27T17:52:27.939Z",
+  "model": "qwen4-35b-a3b",
+  "effort": "low",
+  "version": "synthetic-beijing-dialogue",
+  "calls": 3,
+  "received": 3,
+  "passed": 3,
+  "tokens": 3254,
+  "rows": [
+    {
+      "index": 0,
+      "text": "我今天特别累，想在树荫下坐坐，不要水边，不想再动脑了",
+      "expect": "recommend:dry",
+      "actual": "recommend",
+      "focus": "ditan",
+      "pass": true,
+      "body": "好，先替你挑一个。\n去地坛公园·古柏林坐坐吧。从西门向园内走，避开中轴，在外围古柏和树荫间慢慢走一小段就回头。",
+      "goals": [
+        "green",
+        "sit"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 1924,
+        "tokens": 1112,
+        "usedVoice": false,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 1,
+      "text": "心里有些累，我在国贸，找个小河边让我坐会儿吧，别再问了",
+      "expect": "recommend:river",
+      "actual": "recommend",
+      "focus": "river",
+      "pass": true,
+      "body": "嗯，不问了，找个水边坐着就好。\n去亮马河·燕莎桥坐坐吧。从国贸到这儿直线约 4.4 公里。路就在水边，走累了随时折返。傍晚能看着楼里的灯一点点落进水面。",
+      "goals": [
+        "riverbank",
+        "water",
+        "sit"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 3570,
+        "tokens": 1143,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 2,
+      "text": "我暂时不出门，只想有人听我说。",
+      "expect": "listen",
+      "actual": "listen",
+      "focus": null,
+      "pass": true,
+      "body": "不出门也行，我在这儿，你慢慢说。",
+      "goals": [],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 909,
+        "tokens": 999,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    }
+  ]
+}

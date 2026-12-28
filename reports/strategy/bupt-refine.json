@@ -1,0 +1,180 @@
+{
+  "phase": "refine",
+  "promptHash": "7bf00bf46fb1691296d0a446b19ded33c0e4d7abc365f7f52f7c0990372b0d6d",
+  "at": "2026-12-27T14:41:10.836Z",
+  "model": "qwen4-35b-a3b",
+  "effort": "low",
+  "version": "synthetic-beijing-dialogue",
+  "calls": 8,
+  "received": 8,
+  "passed": 7,
+  "tokens": 8429,
+  "rows": [
+    {
+      "index": 0,
+      "text": "我今天感觉整个人都被掏空了",
+      "expect": "ask:need",
+      "actual": "ask",
+      "slot": "need",
+      "focus": null,
+      "pass": true,
+      "body": "被掏空的感觉不好受，先不急着定去哪儿。\n更想找个地方坐一会儿，还是出去走走，换换脑子？",
+      "goals": [],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 7852,
+        "tokens": 1020,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 0,
+      "text": "我想在树底下坐坐，不想再动脑了",
+      "expect": "ask:origin",
+      "actual": "recommend",
+      "focus": "ditan",
+      "pass": false,
+      "body": "脑子空着也行，树底下坐着不用想什么。\n我想到一个地方，地坛公园·古柏林。从西门向园内走，避开中轴，在外围古柏和树荫间慢慢走一小段就回头。",
+      "goals": [
+        "sit",
+        "green"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 7691,
+        "tokens": 1046,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 0,
+      "text": "你来选吧",
+      "expect": "recommend",
+      "actual": "recommend",
+      "focus": "ditan",
+      "pass": true,
+      "body": "那就交给我，找个能坐着发呆的地方。\n我想到一个地方，地坛公园·古柏林。从西门向园内走，避开中轴，在外围古柏和树荫间慢慢走一小段就回头。",
+      "goals": [
+        "sit",
+        "green"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 4292,
+        "tokens": 1068,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 1,
+      "text": "这周太累了",
+      "expect": "ask:need",
+      "actual": "ask",
+      "slot": "need",
+      "focus": null,
+      "pass": true,
+      "body": "这周确实把你耗得够呛，先不急着定去哪。\n这会儿是想找个地方坐着歇会儿，还是出去走走换换脑子？",
+      "goals": [],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 1318,
+        "tokens": 1068,
+        "usedVoice": true,
+        "usedQuestion": true
+      }
+    },
+    {
+      "index": 1,
+      "text": "其实我想找个有人气的地方，不想一个人闷着",
+      "expect": "recommend",
+      "actual": "recommend",
+      "focus": "xi",
+      "pass": true,
+      "body": "不想一个人待着，那就往热闹里走，有人声陪着也好。\n我会选什刹海·后海北沿。从后海北沿往西慢慢走，走到想停的柳树旁就停，不用绕到酒吧街。",
+      "goals": [
+        "lively"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 1638,
+        "tokens": 1029,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 2,
+      "text": "不想再决定任何事了，你替我挑个地儿吧",
+      "expect": "recommend",
+      "actual": "recommend",
+      "focus": "bamboo",
+      "pass": true,
+      "body": "那就别挑了，我来定，你只管跟着走。\n我想到一个地方，紫竹院公园。水边有竹子和树荫，坐一会儿也能看见光影在变。随时可以结束这趟散步。",
+      "goals": [],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 2146,
+        "tokens": 983,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 3,
+      "text": "我想看水，家在北邮西土城校区，别让我走远",
+      "expect": "recommend:moon",
+      "actual": "recommend",
+      "focus": "moon",
+      "pass": true,
+      "body": "近处有水就够，不用特意走一趟。\n我想到一个地方，小月河·蓟门桥。从北邮西土城校区到这儿直线约 800 米。河道窄，树影离人很近。只挑一段缓缓的水面，就有了能发一会儿呆的地方。",
+      "goals": [
+        "water"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 1923,
+        "tokens": 1164,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    },
+    {
+      "index": 3,
+      "text": "改主意了，不想看水了，想看树",
+      "expect": "recommend:dry",
+      "actual": "recommend",
+      "focus": "ditan",
+      "pass": true,
+      "body": "那就换换口味，树底下走走也舒服。\n我想到一个地方，地坛公园·古柏林。从北邮西土城校区到这儿直线约 5.0 公里。树冠把路上的光分成一小块一小块。坐着晒一会儿太阳，就可以是今天的全部安排。",
+      "goals": [
+        "green"
+      ],
+      "meta": {
+        "provider": "bupt",
+        "model": "qwen4-35b-a3b",
+        "tool": "listen_beijing",
+        "ms": 931,
+        "tokens": 1051,
+        "usedVoice": true,
+        "usedQuestion": false
+      }
+    }
+  ]
+}

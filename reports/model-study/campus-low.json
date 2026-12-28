@@ -1,0 +1,164 @@
+{
+  "version": "1.1",
+  "date": "2026-12-27T08:39:43+00:00",
+  "profile": "low",
+  "catalogue": [
+    {
+      "id": "deepseek-v4-flash",
+      "mode": "chat",
+      "max_input_tokens": 245760,
+      "max_output_tokens": 16384
+    },
+    {
+      "id": "bge-large-zh-v1.5"
+    },
+    {
+      "id": "bge-m3"
+    },
+    {
+      "id": "bge-reranker-large"
+    },
+    {
+      "id": "bge-reranker-v2-m3"
+    },
+    {
+      "id": "deepseek-v4.1-flash",
+      "max_input_tokens": 524288,
+      "max_output_tokens": 16384
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "max_input_tokens": 507904,
+      "max_output_tokens": 16384
+    },
+    {
+      "id": "embeddinggemma-2-test"
+    },
+    {
+      "id": "glm-5.3-flash-test",
+      "max_input_tokens": 245760,
+      "max_output_tokens": 16384
+    },
+    {
+      "id": "hs-embed-1-test"
+    },
+    {
+      "id": "hs-rerank-1-test"
+    },
+    {
+      "id": "qwen3.6-35b-a3b",
+      "max_input_tokens": 245760,
+      "max_output_tokens": 16384
+    },
+    {
+      "id": "qwen3.8-27b",
+      "max_input_tokens": 245760,
+      "max_output_tokens": 16384
+    },
+    {
+      "id": "qwen4-35b-a3b",
+      "max_input_tokens": 1032192,
+      "max_output_tokens": 16384
+    }
+  ],
+  "temperature": 0.2,
+  "max_tokens": 1024,
+  "trials": [
+    {
+      "id": "qwen4-35b-a3b",
+      "task": "slots",
+      "ms": 3145,
+      "http": 200,
+      "pass": true,
+      "native": true,
+      "args": true,
+      "reasoning_observed": true,
+      "status": "tool_calls",
+      "name_ok": true,
+      "prompt_tokens": 615,
+      "completion_tokens": 108,
+      "total_tokens": 723,
+      "thinking_tokens": 39
+    },
+    {
+      "id": "qwen4-35b-a3b",
+      "task": "guide",
+      "ms": 2263,
+      "http": 200,
+      "pass": true,
+      "native": true,
+      "args": true,
+      "reasoning_observed": true,
+      "status": "tool_calls",
+      "name_ok": true,
+      "prompt_tokens": 596,
+      "completion_tokens": 65,
+      "total_tokens": 661,
+      "thinking_tokens": 37
+    },
+    {
+      "id": "qwen4-35b-a3b",
+      "task": "consent",
+      "ms": 1343,
+      "http": 200,
+      "pass": true,
+      "native": true,
+      "args": true,
+      "reasoning_observed": true,
+      "status": "tool_calls",
+      "name_ok": true,
+      "prompt_tokens": 613,
+      "completion_tokens": 172,
+      "total_tokens": 785,
+      "thinking_tokens": 131
+    },
+    {
+      "id": "qwen4-35b-a3b",
+      "task": "edit",
+      "ms": 1695,
+      "http": 200,
+      "pass": true,
+      "native": true,
+      "args": true,
+      "reasoning_observed": true,
+      "status": "tool_calls",
+      "name_ok": true,
+      "prompt_tokens": 620,
+      "completion_tokens": 102,
+      "total_tokens": 722,
+      "thinking_tokens": 63
+    },
+    {
+      "id": "qwen4-35b-a3b",
+      "task": "schedule",
+      "ms": 2397,
+      "http": 200,
+      "pass": true,
+      "native": false,
+      "args": false,
+      "reasoning_observed": true,
+      "status": "stop",
+      "strict": true,
+      "prompt_tokens": 175,
+      "completion_tokens": 503,
+      "total_tokens": 678,
+      "thinking_tokens": 484
+    },
+    {
+      "id": "qwen4-35b-a3b",
+      "task": "tradeoff",
+      "ms": 1778,
+      "http": 200,
+      "pass": true,
+      "native": false,
+      "args": false,
+      "reasoning_observed": true,
+      "status": "stop",
+      "strict": true,
+      "prompt_tokens": 176,
+      "completion_tokens": 209,
+      "total_tokens": 385,
+      "thinking_tokens": 196
+    }
+  ]
+}
