@@ -150,12 +150,13 @@ export function question(slot, { state: s, trip: t, intent: i }) {
   const pack = (ack, line, choices) => ({ ack, line, choices })
   if (slot === 'need') {
     if (t.tired)
-      return pack('辛苦了。今天不用赶着做什么。', '更想找个地方坐一会儿，还是出去走走，换换脑子？', [
-        '只想坐会儿',
-        '想走走，放空一下',
-        '想找点人气',
-        '只想聊聊'
-      ])
+      return pack(
+        '辛苦了。今天不用赶着做什么。',
+        i.cues?.workload
+          ? '想找个地方坐会儿，还是走走透气？在这儿聊聊也好。'
+          : '更想找个地方坐一会儿，还是出去走走，换换脑子？',
+        ['只想坐会儿', '想走走，放空一下', '想找点人气', '只想聊聊']
+      )
     return pack('去哪儿可以慢慢想。', '今天想一个人松口气，还是和谁一起待一会儿？', [
       '一个人静静',
       '和朋友一起',

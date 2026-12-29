@@ -131,7 +131,7 @@ export function conversationCues(value) {
       s
     )
   const overloaded =
-    /脑[子袋].{0,5}(?:炸|嗡|乱|空白|吵|停不下)|被卷|太卷|事情堆|事压着|人要碎了|感觉要碎|电量见底|没电了|被榨干|被耗光|已经麻了|心好累|太多事|压垮|快崩了|绷不住|快没电|头都大了|停不下来/.test(
+    /脑[子袋].{0,5}(?:炸|嗡|乱|空白|吵|停不下)|被卷|太卷|事情堆|事压着|人要碎了|感觉要碎|电量见底|没电了|榨干|掏空|耗光|已经麻了|心好累|太多事|压垮|快崩了|绷不住|快没电|头都大了|停不下来/.test(
       s
     )
   const distant =
@@ -162,8 +162,11 @@ export function conversationCues(value) {
     else if (/老板|主管|领导|工作/.test(s)) intro = '工作里受了委屈，先给自己留一点时间。'
     else if (/想哭|哭一会/.test(s)) intro = '想哭也没关系，不用急着把心情整理好。'
     else intro = '听起来这件事让你挺不好受的。'
-  } else if (workload && classPressure) {
-    if (/作业|要交|课设/.test(s)) intro = '几件事赶在一起，光想着要交的作业就够累了。'
+  } else if (workload && (classPressure || overloaded)) {
+    if (/作业|要交|课设/.test(s))
+      intro = /几份|[两三四五六七八九十多2-9]份|都要交|好几/.test(s)
+        ? '几件事赶在一起，光想着要交的作业就够累了。'
+        : '一直惦记着作业，确实很耗精力。'
     else if (/答辩|报告/.test(s)) intro = '答辩的事一直挂在心上，很难一下子松下来。'
     else if (/考试|考砸|复习|挂科|期末/.test(s)) intro = '考试的压力还在，想歇一下也很自然。'
     else intro = '忙到现在，先给自己一点空当。'

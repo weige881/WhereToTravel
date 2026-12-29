@@ -960,7 +960,43 @@
   border-radius: 18px;
   background: var(--mint);
 }
-.quiet-photo > div span {
+.quiet-photo .gallery-controls {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  background: rgb(10 44 46 / 77%);
+  color: #fff;
+  border-radius: 24px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 1px 4px rgb(4 31 30 / 14%);
+}
+.gallery-controls output {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.gallery-controls button {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  background: none;
+  color: inherit;
+  padding: 0;
+}
+.gallery-controls button:enabled:hover {
+  background: rgb(255 255 255 / 18%);
+}
+.gallery-controls button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -4px;
+}
+.gallery-controls button:disabled {
+  opacity: 0.48;
+}
+.quiet-photo > div > span {
   position: absolute;
   inset: auto 0 0;
   padding: 40px 18px 15px;

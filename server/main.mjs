@@ -242,7 +242,7 @@ export function createApp({
               (data.kind === 'answer' ? '' : data.body)
         }
         if (data.consult) data.consent = services.offer(user, consentOwner, data.consult, disabled)
-        if (uid && ['plan', 'recommend', 'answer'].includes(data.kind))
+        if (uid && data.state.mode !== 'listen' && ['plan', 'recommend', 'answer'].includes(data.kind))
           data.ballot = services.ballot(uid, data.state.strategy)
         return ok(data)
       }

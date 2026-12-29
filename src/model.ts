@@ -251,6 +251,7 @@ export type ResponseBody = {
   slot?: string
   subject?: string
   fact?: string
+  gallery?: { index: number; total: number }
   helpTopic?: string
   rail?: RailJourney
   reverse?: boolean

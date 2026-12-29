@@ -302,6 +302,7 @@ function talkLine(s, text, cues) {
     return '那就听我说几句吧。今天有些事情没做完也没关系。这一会儿只留给自己，连回复都可以省了。'
   if (cues.intro && (cues.workload || cues.upset || cues.overloaded))
     return cues.intro + (cues.workload ? '今天先放下一小会儿也行。' : '你可以慢慢说，我在听。')
+  if (/只想聊聊|只想说说话|就想聊聊/.test(text)) return '好，我们就聊聊。今天的事，想从哪儿说都行。'
   if (cues.care) return '好，我在。不用急着想去哪，也不用特意找话说。'
   if (/不想说|不想聊|不用安慰|安静|别问|不想再想|不想被问|不想解释/.test(text))
     return '好，那就安静待一会儿。想说话的时候，我还在。'
@@ -310,6 +311,7 @@ function talkLine(s, text, cues) {
   if (/压力|扛不住|来不及|做不完|拿不准/.test(text))
     return '有些事压在一起，连喘口气都不容易。在这里可以先不解决它们。'
   if (/社交|不想理人|回消息|应付人/.test(text)) return '今天已经说了很多话了吧。这里不用考虑怎么接话。'
+  if (/答辩/.test(text)) return '答辩就在眼前，心里一直惦记着它，确实很难放松。你可以慢慢说，我在听。'
   if (/期末|作业|考试|复习|论文|赶课/.test(text))
     return '赶着交作业、准备考试，光是惦记着这些就挺累的。这里没有要交的答案，你可以慢慢说。'
   if (/同事|加班|工作|忙了|开会/.test(text))
@@ -568,7 +570,7 @@ function response(ctx, version) {
   s.next = null
   s.pendingFact = undefined
   s.pendingTopic = undefined
-  if (i.decline) s.decline = true
+  if (i.decline && !i.gallery) s.decline = true
   if (i.consult) s.decline = false
   const selected = i.positive[0]
   const focus = SPOTS.get(
@@ -593,10 +595,59 @@ function response(ctx, version) {
       check: checklist(base.trip, before.next, before.guesses, base.applied, before.confirmedNeed)
     }
   }
+  if (i.ask === 'clarifySubject')
+    return emit('answer', '刚才那一处我还没对上。说个地名就行，原来的选择先留着。')
+  if (i.ask === 'keepPlan' && before.order.length) {
+    // Going back to an itinerary must not re-plan around the previewed pin.
+    const original = before.routeFocus || before.order[0]
+    s.focus = original
+    s.city = SPOTS.get(original).area
+    s.avoidIds = before.avoidIds
+    s.noMore = before.noMore
+    s.mode = 'trip'
+    s.fact = s.previousFocus = s.photoHistory = s.photoQueue = undefined
+    return emit('answer', '好，回到原来的行程。站点和时间都没改。', ['怎么去', '第一站多留 15 分钟'])
+  }
   if (i.ask === 'photo') {
-    const [pictureId, ...rest] = selectView(text, i, before)
-    s.fact = 'photo'
-    s.photoQueue = rest
+    if (i.gallery === 'stop') {
+      s.fact = s.photoHistory = s.photoQueue = s.previousFocus = undefined
+      s.mode = 'listen'
+      s.next = 'listen'
+      return emit('pause', '好，照片就看到这里。')
+    }
+    if (i.gallery === 'credit' || i.gallery === 'where') {
+      const p = SPOTS.get(before.focus)
+      const label =
+        i.gallery === 'credit'
+          ? '这张照片的作者是 ' +
+            (p.photo.artist || 'Wikimedia Commons 所列作者') +
+            '，许可为 ' +
+            p.photo.license +
+            '。原图链接在照片下方。'
+          : '照片里是' +
+            p.view +
+            '。' +
+            (p.view.includes('附近') || p.view.includes('周边')
+              ? '这是周边的实景，和地点标记不一定重合。'
+              : '它对应的是' + p.name + '，拍摄位置不一定就在地图标记处。')
+      s.mode = before.mode
+      s.next = before.next
+      return emit('answer', label, [], { subject: p.id })
+    }
+    const back = i.gallery === 'previous'
+    const history = [...(before.photoHistory || [])]
+    const [pictureId, ...rest] = back
+      ? [history.pop(), before.focus, ...(before.photoQueue || [])]
+      : selectView(text, i, before)
+    if (!pictureId && back) return emit('pause', '这是这组照片的第一张。')
+    if (pictureId) {
+      s.fact = 'photo'
+      s.photoHistory = back ? history : i.nextPhoto ? [...history, before.focus] : []
+      s.photoQueue = rest
+    } else if (!i.nextPhoto) {
+      s.fact = s.photoQueue = s.photoHistory = undefined
+    }
+    s.previousFocus = undefined
     if (!before.order.length || i.cues.staying || i.pause) {
       s.mode = 'listen'
       s.next = 'listen'
@@ -609,12 +660,17 @@ function response(ctx, version) {
     const picture = SPOTS.get(pictureId)
     s.focus = pictureId
     s.city = picture.area
-    const caption = i.nextPhoto
-      ? '再看看这张。'
-      : i.pause || i.cues.staying
-        ? '好，就看看风景。今天不必出门。'
-        : '给你看一张北京的实景照片。'
-    return emit('photo', caption, [], { subject: pictureId })
+    const caption = back
+      ? '回到刚才这张。'
+      : i.nextPhoto
+        ? '再看看这张。'
+        : i.pause || i.cues.staying
+          ? '好，就看看风景。今天不必出门。'
+          : '给你看一张北京的实景照片。'
+    return emit('photo', caption, [], {
+      subject: pictureId,
+      gallery: { index: s.photoHistory.length + 1, total: s.photoHistory.length + rest.length + 1 }
+    })
   }
   if (i.ask === 'decline') return emit('answer', '好，这次不转给文旅。我们留在这里聊。')
   if (i.settled)
@@ -632,7 +688,9 @@ function response(ctx, version) {
     const quiet =
       (type === 'listen' && before.mode === 'listen') ||
       i.cues.withdrawn ||
-      /安静|不想说|别问|不用安慰|不想解释|不想动|不想聊|^嗯/.test(text)
+      i.cues.staying ||
+      i.cues.needsListener ||
+      /只想聊|就想聊|先聊聊|安静|不想说|别问|不用安慰|不想解释|不想动|不想聊|^嗯/.test(text)
     const echo = tool?.reply && tool.act === 'listen' && !/去|走走|安排|哪里/.test(tool.reply) && !quiet
     const line =
       type === 'listen' && before.mode === 'listen'
@@ -705,6 +763,7 @@ function response(ctx, version) {
       )
     }
     s.order = result.order
+    s.fact = s.previousFocus = s.photoHistory = s.photoQueue = undefined
     s.changes = result.changes
     s.focus = selected && result.order.includes(selected) ? selected : result.order[0]
     s.city = SPOTS.get(s.focus).area
@@ -726,8 +785,6 @@ function response(ctx, version) {
       { plan: result }
     )
   }
-  if (i.ask === 'keepPlan' && before.order.length)
-    return emit('answer', '好，继续用原来的安排。', ['怎么去', '第一站多留 15 分钟'])
   if (before.order.length && (i.ask === 'rain' || i.ask === 'applyRain')) {
     const base = effective(before.trip, profile.confirmed, before.muted)
     const alt = cleanTrip({
@@ -800,7 +857,9 @@ function response(ctx, version) {
       .filter((id) => id !== focus.id)
       .map((id) => SPOTS.get(id))
     const topic = i.topic || (before.focus === focus.id && relatedTopic(before.fact)) || 'hours'
+    if (before.focus && before.focus !== focus.id) s.previousFocus = before.focus
     s.fact = i.consult ? topic : i.ask
+    s.photoHistory = s.photoQueue = undefined
     const consult = i.consult ? { city: focus.area, place: focus.id, topic } : null
     if (consult)
       return emit(
@@ -990,7 +1049,7 @@ function response(ctx, version) {
   const p = SPOTS.get(list[0].id)
   s.city = p.area
   s.focus = p.id
-  s.fact = undefined
+  s.fact = s.previousFocus = s.photoHistory = s.photoQueue = undefined
   const dist = t.origin ? distance(ORIGINS[t.origin], p.coord) : null
   const byTrain =
     (t.directRail || t.fewChanges) && t.origin ? transit(ORIGINS[t.origin], p.coord, t).rail : null

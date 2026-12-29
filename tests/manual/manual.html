@@ -22,7 +22,7 @@ article{background:white;padding:21px 23px;margin:0 0 16px;border-radius:16px;bo
 </style>
 </head><body>
 <header><div class="head">
-<div class="row apart"><div class="identity"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#00978b" d="M1 19l22 2L43 2l-5 27-15 2-16 13 10-16z"/><path fill="#083e3d" d="M2 31l21-10 20-19-18 25-12 3z"/><path fill="#66c5af" d="M38 29l-7-7 15-5z"/></svg><div><h1>行遇北京版 · 逐项验收</h1><small>v2.2.0　38 处地点　2026.12.28</small></div></div>
+<div class="row apart"><div class="identity"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#00978b" d="M1 19l22 2L43 2l-5 27-15 2-16 13 10-16z"/><path fill="#083e3d" d="M2 31l21-10 20-19-18 25-12 3z"/><path fill="#66c5af" d="M38 29l-7-7 15-5z"/></svg><div><h1>行遇北京版 · 逐项验收</h1><small>v2.2.1　38 处地点　2026.12.29</small></div></div>
 <div class="row toolbar"><a class="toSite" href="http://127.0.0.1:4282/" target="_blank" rel="noreferrer">打开网站 ↗</a><button id="import">读取备份</button><input id="upload" type="file" accept=".json,application/json" hidden><button id="issue">导出问题</button><button id="export" class="primary">备份进度</button></div></div>
 <div class="row apart status-line"><div id="counts" aria-live="polite"></div><small id="save-state"></small></div>
 <div class="bar" id="meter" role="progressbar" aria-label="已执行比例"><i></i></div>
@@ -32,7 +32,7 @@ article{background:white;padding:21px 23px;margin:0 0 16px;border-radius:16px;bo
 <details class="tips"><summary>先测 A01–A14，再按模块继续。点此查看测试约定和备份说明</summary>
 <ol id="instructions"></ol>
 <p>记录仅保存在当前浏览器和这个文件位置。每完成一组建议备份一次，改名、移动文件或换设备后可以读取 JSON 继续。网站与此清单互不交换数据。只在一个窗口中填写清单。</p>
-<div class="row"><a class="toSite" href="../行遇-离线体验.html" target="_blank" rel="noreferrer">离线体验 ↗</a><button id="full">导出全部记录</button><button id="print">打印当前筛选</button><button id="resume">继续第一项未测</button></div>
+<div class="row"><a class="toSite" href="../行遇-离线体验.html" target="_blank" rel="noreferrer">离线体验 ↗</a><button id="full">导出全部记录</button><button id="print">打印当前筛选</button><button id="resume">继续第一项未测</button><button id="recover">找回本机旧版进度</button></div>
 </details>
 <div class="filters row"><select id="module-picker" aria-label="验收模块"></select>
 <input id="find" type="search" placeholder="搜编号、动作或预期，如 C05" aria-label="搜索所有用例">
@@ -64,11 +64,13 @@ const row=id=>state.records[id]||{status:status[0],note:'',at:''}
 const group=k=>db.groups.find(g=>g.letter===k)
 const recs=k=>db.cases.filter(c=>!k||c.group===k)
 // Legacy checklists use the same original IDs, with shorter F/K and no new sections.
-const versions=['beijing-2.0.0-20261228-30','beijing-2.1.0-20261228-38']
+const versions=['beijing-2.0.0-20261228-30','beijing-2.1.0-20261228-38','beijing-2.2.0-20261228-38']
 function knownID(version,id) {
  if(!db.cases.some(c=>c.id===id)) return false
  if(version===db.id) return true
- if(!versions.includes(version)||id[0]==='S'||(id[0]==='K'&&+id.slice(1)>15))return false
+ if(!versions.includes(version)||id[0]==='T')return false
+ if(version===versions[2])return true
+ if(id[0]==='S'||(id[0]==='K'&&+id.slice(1)>15))return false
  return version!==versions[0]||!(id[0]==='R'||(id[0]==='F'&&+id.slice(1)>30))
 }
 const priorLabel=old=>old?'旧版 '+old.version.split('-')[1]+' · '+old.status+(old.at?' · '+new Date(old.at).toLocaleString('zh-CN'):''):''
@@ -278,6 +280,32 @@ function init(){
  $('issue').onclick=()=>exportRows(true)
  $('full').onclick=()=>exportRows(false)
  $('print').onclick=()=>{draw();window.print()}
+ function addLegacy(rows,source) {
+   const add=Object.keys(rows).filter(id=>!state.records[id])
+   if(!add.length){toast('这些编号本版已有记录，未做改动');return}
+   if(!confirm(source+'。只补入 '+add.length+' 条当前页没有的记录，保留原备注和旧结果。已有结论的条目转为「待复测」，不会记为新版通过。是否继续？'))return
+   for(const id of add)state.records[id]=rows[id]
+   navigate(add[0][0],true)
+   toast('已带入 '+add.length+' 条旧记录，没有覆盖本版结果')
+ }
+ $('recover').onclick=()=>{
+   const rows={}
+   let unreadable=false
+   for(const v of [...versions].reverse()){
+     try{
+       const raw=localStorage.getItem('xingyu-manual-'+v)
+       if(!raw) continue
+       const old=JSON.parse(raw)
+       if(old.version!==v)throw Error()
+       for(const [id,row] of Object.entries(checkData(old,true))) if(!rows[id])rows[id]=row
+     }catch{unreadable=true}
+   }
+   if(!Object.keys(rows).length){
+     toast(unreadable?'旧版记录读取失败。可用「读取备份」选择 JSON 文件。':'这个浏览器和文件位置没有找到旧进度，可改用「读取备份」。')
+     return
+   }
+   addLegacy(rows,(unreadable?'部分记录无法读取。':'')+'在本机找到了旧版进度，同一编号优先取较新版本')
+ }
  $('import').onclick=()=>$('upload').click()
  $('upload').onchange=async e=>{
   const f=e.target.files[0];e.target.value=''
@@ -287,19 +315,12 @@ function init(){
    const d=JSON.parse(await f.text()), rows=checkData(d,true)
    const ids=Object.keys(rows)
    if(!ids.length){toast('这份备份还没有记录');return}
-   if(d.version!==db.id){
-     const add=ids.filter(id=>!state.records[id])
-     if(!add.length){toast('当前页已记录这些编号，没有覆盖任何内容');return}
-     if(!confirm('来自 '+d.version.split('-')[1]+' 的备份。只补入 '+add.length+' 条当前页没有的记录，保留原备注和旧结果。已有结论的条目转为「待复测」，不会记为新版通过。是否继续？'))return
-     for(const id of add)state.records[id]=rows[id]
-     navigate(add[0][0],true);toast('已带入 '+add.length+' 条旧记录，没有覆盖本版结果')
-     return
-   }
+   if(d.version!==db.id)return addLegacy(rows,'来自 '+d.version.split('-')[1]+' 的备份')
    const conflict=ids.filter(k=>state.records[k]&&(row(k).status!==rows[k].status||row(k).note!==rows[k].note))
    const chooseNew=!conflict.length||confirm('发现 '+conflict.length+' 条与本机不同的记录。点「确定」采用备份里的记录。点「取消」仅补充本机还没有的编号。')
    for(const id of ids)if(chooseNew||!state.records[id])state.records[id]=rows[id]
    navigate(group(d.group)?d.group:state.group,true);toast('读取完成，共合并 '+(ids.length-(chooseNew?0:conflict.length))+' 条记录')
-  }catch{toast('无法读取，请选择 2.0、2.1 或本版验收页导出的 JSON 备份。原记录保留。')}
+  }catch{toast('无法读取，请选择 2.0、2.1、2.2.0 或本版验收页导出的 JSON 备份。原记录保留。')}
  }
  draw()
 }

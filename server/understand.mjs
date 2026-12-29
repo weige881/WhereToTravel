@@ -1,5 +1,7 @@
 import { agencyTopics, consultationTopic } from './agency-text.mjs'
 import { conversationCues } from './tone.mjs'
+import { asksForView, galleryAction } from './views.mjs'
+import { itineraryGuard, previousSubject, repeatQuestion } from './followups.mjs'
 import { SPOTS, PLACES, AREAS, ORIGINS } from './catalog.mjs'
 export { ORIGINS }
 export const NEEDS = {
@@ -393,6 +395,12 @@ export const cleanTrip = (input) => {
 export function cleanState(raw) {
   const v = raw && typeof raw === 'object' ? raw : {}
   const order = ids(v.order, 6)
+  const focus = SPOTS.has(v.focus) ? v.focus : null
+  const inGallery = v.fact === 'photo' && !!focus
+  const history = inGallery ? ids(v.photoHistory, PLACES.length).filter((id) => id !== focus) : undefined
+  const queue = inGallery
+    ? ids(v.photoQueue, PLACES.length).filter((id) => id !== focus && !history.includes(id))
+    : undefined
   const changes = {}
   for (const id of order) if (bounds(v.changes?.[id], 5, 360)) changes[id] = v.changes[id]
   return {
@@ -400,10 +408,13 @@ export function cleanState(raw) {
     city: typeof v.city === 'string' && has(AREAS, v.city) ? v.city : SPOTS.get(order[0])?.area,
     order,
     changes,
-    focus: SPOTS.has(v.focus) ? v.focus : null,
+    focus,
+    routeFocus: order.includes(v.focus) ? v.focus : order.includes(v.routeFocus) ? v.routeFocus : order[0],
+    previousFocus: SPOTS.has(v.previousFocus) && v.previousFocus !== v.focus ? v.previousFocus : undefined,
+    photoHistory: history,
     recommendations: ids(v.recommendations, 4),
     avoidIds: ids(v.avoidIds, 30),
-    photoQueue: v.fact === 'photo' ? ids(v.photoQueue, 38) : undefined,
+    photoQueue: queue,
     turn: bounds(v.turn, 0, 1000) ? v.turn : 0,
     mode: ['trip', 'listen'].includes(v.mode) ? v.mode : 'trip',
     strategy: ['gentle', 'scenes'].includes(v.strategy) ? v.strategy : null,
@@ -840,7 +851,8 @@ export function localIntent(text, state, today, minuteOfDay) {
     cues.silence = false
     cues.withdrawn = false
   }
-  const change = planChange(s, state)
+  const protection = state.order.length ? itineraryGuard(s, extractPlaces(s)) : undefined
+  const change = protection ? {} : planChange(s, state)
   const origin = findOrigin(
     s,
     state.next === 'origin' ||
@@ -1543,6 +1555,24 @@ export function localIntent(text, state, today, minuteOfDay) {
     ask = topic
   if (
     !ask &&
+    !origin &&
+    !excluded.length &&
+    !plan &&
+    !change.edit &&
+    !consult &&
+    !decline &&
+    !pause &&
+    !switchPlace
+  ) {
+    const prior = previousSubject(s, state)
+    if (prior === null) ask = 'clarifySubject'
+    else if (prior) {
+      positive.push(prior)
+      ask = state.fact
+    } else if (positive.length === 1) ask = repeatQuestion(s, state, matches)
+  }
+  if (
+    !ask &&
     !plan &&
     state.order.length &&
     positive.length &&
@@ -1584,7 +1614,12 @@ export function localIntent(text, state, today, minuteOfDay) {
     )
   )
     ask = 'applyRain'
-  if (/保留原[来的]*[路行安]|不改了|还是原来那条/.test(s) && state.order.length) ask = 'keepPlan'
+  if (protection && !consult && !decline && !pause) {
+    // Specific questions are still welcome, but they cannot mutate the plan.
+    if (!ask || ask === 'map' || ask === 'how') ask = protection
+    plan = false
+    change.editError = undefined
+  }
   if (
     /^(?:谢谢|多谢|好的谢谢|辛苦了|谢谢你|不错|挺好|再见|就这样|好嘞|好哒|收到|明白了|好的)[呀啊哦哈啦呢!~。.]*$/.test(
       s
@@ -1637,16 +1672,14 @@ export function localIntent(text, state, today, minuteOfDay) {
     /(?:步行|步走|走路|走到|走过去|走着|走要|走多久|走几分钟|走多远)/.test(s)
   )
     ask = 'walkTime'
-  const nextPhoto =
-    state.fact === 'photo' &&
-    /^(?:好[的啊]?|能不能|请|再|另外|也|那就|我想|给我|想){0,4}(?:换|来|看|给|发|看看|看下|还有)(?:另外|另)?一?张(?:照片|图片|图|实景|实拍|风景)?[吧呢呀吗啊。？?!！]*$/.test(
-      s
-    )
+  const gallery = !consult && !change.edit && !positive.length ? galleryAction(s, state) : undefined
+  const nextPhoto = gallery === 'next'
   if (
     !consult &&
-    !decline &&
-    !['scope', 'booking', 'sources'].includes(ask) &&
-    (nextPhoto ||
+    (!decline || gallery === 'stop') &&
+    (gallery || !['scope', 'booking', 'sources'].includes(ask)) &&
+    (gallery ||
+      asksForView(s, matches) ||
       (/(?:想看|看看|看[一张眼下]|换[一张]|给我看|来[一张]|发[一张]|给[一张]|发给我|有没有|有.{0,10}的|能看|只看|只想看|瞧瞧|看点|看幅).{0,18}(?:照片|图片|实景|实拍|相片|风景图)|^(?:照片|图片|实景|实拍)[呢么吗。？?]*$/.test(
         s
       ) &&
@@ -1681,11 +1714,12 @@ export function localIntent(text, state, today, minuteOfDay) {
     ask,
     returnTrip,
     nextPhoto,
+    gallery,
     topic,
     consult,
     decline,
     reject,
-    switchPlace,
+    switchPlace: ask === 'photo' ? false : switchPlace,
     generic,
     worn
   }

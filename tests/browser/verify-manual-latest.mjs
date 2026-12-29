@@ -33,7 +33,7 @@ try {
   const click = (s) => $(s).first().click()
   const btn = (k, v) => $('#test-' + k + ' [data-set="' + v + '"]')
   assert.equal(await $('article').count(), 14)
-  assert.equal(await $('#modules button').count(), 20)
+  assert.equal(await $('#modules button').count(), 21)
   await p.screenshot({ path: 'artifacts/browser/latest-manual1.png' })
   await btn('A01', '通过').click()
   await btn('A02', '失败').click()
@@ -43,7 +43,7 @@ try {
   await p.reload()
   assert.equal(await $('#test-A01 select').inputValue(), '通过')
   assert.equal(await $('#test-A02 textarea').inputValue(), '虚构测试 <img>甲\\n第二段')
-  assert.match(await $('#counts').innerText(), /2 \/ 319/)
+  assert.match(await $('#counts').innerText(), /2 \/ 331/)
   const download = async (n, dest) => {
     const [down] = await Promise.all([p.waitForEvent('download'), click(n)])
     await down.saveAs('artifacts/browser/' + dest)
@@ -59,7 +59,7 @@ try {
   await $('#upload').setInputFiles('artifacts/browser/qa-progress.json')
   await p.waitForFunction(() => document.querySelector('#test-A02 select').value === '失败')
   await click('#modules [data-id=""]')
-  assert.equal(await $('article').count(), 320)
+  assert.equal(await $('article').count(), 332)
   const duplicates = await p.evaluate(() => {
     let ids = [...document.querySelectorAll('[id]')].map((el) => el.id)
     return ids.filter((k, i) => ids.indexOf(k) !== i)
@@ -72,7 +72,7 @@ try {
   assert.equal(await $('article').count(), 2)
   await click('#reset')
   await $('#level').selectOption('P0')
-  assert.equal(await $('article').count(), 90)
+  assert.equal(await $('article').count(), 96)
   await click('#reset')
   await $('#mode').selectOption('北邮额度')
   assert.equal(await $('article').count(), 5)
@@ -101,6 +101,9 @@ try {
   assert.equal(await $('article').count(), 7)
   await click('#modules [data-id="R"]')
   assert.equal(await $('article').count(), 13)
+  await click('#modules [data-id="T"]')
+  assert.equal(await $('article').count(), 12)
+  assert.match(await $('#test-T09').innerText(), /拒绝后/)
   await click('#modules [data-id="S"]')
   assert.equal(await $('article').count(), 28)
   await click('#modules [data-id="K"]')
@@ -134,10 +137,55 @@ try {
   await p.getByText(/无法读取，请选择/).waitFor()
   const intact = JSON.parse(await download('#export', 'qa-merged-unchanged.json'))
   assert.deepEqual(intact.records, twice.records)
+  await importProgress('beijing-2.2.0-20261228-38', { K16: old, S28: old, A02: old })
+  await $('#test-K16 .previous').waitFor()
+  await click('#modules [data-id="S"]')
+  await $('#test-S28 .previous').waitFor()
+  assert.equal(await $('#test-S28 select').inputValue(), '待复测')
+  assert.equal(await $('#test-S28 textarea').inputValue(), old.note)
+  await p.reload()
+  const updated = JSON.parse(await download('#export', 'qa-merged-latest.json'))
+  assert.equal(updated.records.S28.previous.version, 'beijing-2.2.0-20261228-38')
+  assert.equal(updated.records.A02.status, '失败')
+  assert.equal(updated.records.K16.status, '待复测')
+  assert.equal(updated.records.T01, undefined)
+  await importProgress('beijing-2.2.0-20261228-38', { T01: old })
+  await p.getByText(/无法读取，请选择/).waitFor()
+  const after = JSON.parse(await download('#export', 'qa-post-invalid.json'))
+  assert.deepEqual(after.records, updated.records)
+  // Only synthetic data inside this test's isolated browser context.
+  const earlier = [
+    { version: 'beijing-2.1.0-20261228-38', records: { A02: old, R11: old } },
+    { version: 'beijing-2.2.0-20261228-38', records: { R11: { ...old, status: '失败' }, S15: old } }
+  ]
+  await p.evaluate((entries) => {
+    for (const d of entries) localStorage.setItem('xingyu-manual-' + d.version, JSON.stringify(d))
+  }, earlier)
+  await p.reload()
+  const untouched = JSON.parse(await download('#export', 'qa-before-recovery.json'))
+  assert.deepEqual(untouched.records, updated.records)
+  await click('.tips summary')
+  p.removeAllListeners('dialog')
+  p.once('dialog', (d) => d.dismiss())
+  await click('#recover')
+  assert.deepEqual(JSON.parse(await download('#export', 'qa-cancelled.json')).records, updated.records)
+  p.once('dialog', (d) => d.accept())
+  await click('#recover')
+  const recovered = JSON.parse(await download('#export', 'qa-recovered.json'))
+  assert.equal(recovered.records.S15.status, '待复测')
+  assert.equal(recovered.records.A02.status, '失败')
+  assert.equal(recovered.records.R11.previous.status, '失败')
+  assert.deepEqual(
+    await p.evaluate(
+      (entries) => entries.map((d) => JSON.parse(localStorage.getItem('xingyu-manual-' + d.version))),
+      earlier
+    ),
+    earlier
+  )
   await click('#modules [data-id=""]')
   await p.emulateMedia({ media: 'print' })
   await p.pdf({
-    path: 'artifacts/browser/manual-v22-check.pdf',
+    path: 'artifacts/browser/manual-v221-check.pdf',
     format: 'A4',
     preferCSSPageSize: true,
     printBackground: true

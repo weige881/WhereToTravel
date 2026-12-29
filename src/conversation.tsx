@@ -259,7 +259,11 @@ function Message({ v, latest }: { v: Turn; latest: boolean }) {
   const p = v.subject && spot(v.subject)
   const isRec = p && v.kind === 'recommend'
   const pending = v.memory?.changed?.filter((x) => data.profile.pending.includes(x)) || []
-  const canRate = ['plan', 'recommend', 'answer'].includes(v.kind) && v.state.focus && !v.consent
+  const canRate =
+    v.state.mode !== 'listen' &&
+    ['plan', 'recommend', 'answer'].includes(v.kind) &&
+    v.state.focus &&
+    !v.consent
   return (
     <article className={'turn turn-' + v.kind}>
       {v.input && (
@@ -281,6 +285,29 @@ function Message({ v, latest }: { v: Turn; latest: boolean }) {
               <div>
                 <img src={picture(p.id)} alt={p.view} />
                 <span>{p.view}</span>
+                {latest && v.gallery && v.gallery.total > 1 && (
+                  <div className="gallery-controls" role="group" aria-label="浏览这一组实景照片">
+                    <button
+                      type="button"
+                      aria-label="上一张照片"
+                      disabled={waiting || v.gallery.index <= 1}
+                      onClick={() => void send('上一张照片')}
+                    >
+                      <ArrowLeft size={17} aria-hidden="true" />
+                    </button>
+                    <output aria-label="当前照片">
+                      {v.gallery.index} / {v.gallery.total}
+                    </output>
+                    <button
+                      type="button"
+                      aria-label="下一张照片"
+                      disabled={waiting || v.gallery.index >= v.gallery.total}
+                      onClick={() => void send('下一张照片')}
+                    >
+                      <ArrowRight size={17} aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
               </div>
               <figcaption>
                 <a href={p.photo.source} target="_blank" rel="noreferrer noopener">
